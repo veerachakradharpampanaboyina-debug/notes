@@ -4,10 +4,9 @@ import { useState } from 'react';
 import NoteGenerator from '@/components/app/note-generator';
 import NoteDisplay from '@/components/app/note-display';
 import { useToast } from '@/hooks/use-toast';
-import { GenerateNotesFromQuestionOutput } from '@/ai/flows/generate-notes-from-question';
 
 export default function AppPage() {
-  const [noteData, setNoteData] = useState<GenerateNotesFromQuestionOutput | null>(null);
+  const [noteData, setNoteData] = useState<{ notes: string; } | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const { toast } = useToast();
 

@@ -8,10 +8,9 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { generateNotesFromQuestionAction } from '@/app/actions';
 import { Download, LoaderCircle } from 'lucide-react';
 import { Logo } from './icons';
-import { GenerateNotesFromQuestionOutput } from '@/ai/flows/generate-notes-from-question';
 
 interface NoteGeneratorProps {
-  setNoteData: (data: GenerateNotesFromQuestionOutput | null) => void;
+  setNoteData: (data: { notes: string } | null) => void;
   setIsLoading: (isLoading: boolean) => void;
   setError: (error: string | null) => void;
   hasNotes: boolean;
@@ -51,6 +50,10 @@ const NoteGenerator: React.FC<NoteGeneratorProps> = ({ setNoteData, setIsLoading
     setNoteData(null);
     startTransition(() => questionAction(formData));
   };
+  
+  const handlePrint = () => {
+    window.print();
+  };
 
   return (
     <div className="flex flex-col h-full">
@@ -78,6 +81,12 @@ const NoteGenerator: React.FC<NoteGeneratorProps> = ({ setNoteData, setIsLoading
               {questionState?.error && <p className="text-sm text-destructive">{questionState.error}</p>}
               <div className="flex flex-col space-y-2">
                 <SubmitButton>Generate Notes</SubmitButton>
+                 {hasNotes && (
+                  <Button onClick={handlePrint} variant="outline">
+                    <Download className="mr-2 h-4 w-4" />
+                    Download PDF
+                  </Button>
+                )}
               </div>
             </form>
           </CardContent>

@@ -8,7 +8,7 @@ import { GenerateNotesFromQuestionOutput } from '@/ai/flows/generate-notes-from-
 import Image from 'next/image';
 
 interface NoteDisplayProps {
-  noteData: GenerateNotesFromQuestionOutput | null;
+  noteData: { notes: string; } | null;
   isLoading: boolean;
 }
 

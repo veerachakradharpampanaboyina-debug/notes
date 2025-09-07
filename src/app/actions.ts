@@ -23,7 +23,7 @@ export async function generateNotesFromQuestionAction(prevState: any, formData: 
 
   try {
     const result = await generateNotesFromQuestion({ question: validatedFields.data.question });
-    return { data: result };
+    return { data: { notes: result.notes } };
   } catch (error) {
     console.error(error);
     return { error: 'An unexpected error occurred while generating notes. Please try again.' };
