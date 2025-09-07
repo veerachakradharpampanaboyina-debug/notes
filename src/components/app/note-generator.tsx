@@ -62,12 +62,15 @@ const NoteGenerator: React.FC<NoteGeneratorProps> = ({ setNoteData, setIsLoading
           <CardHeader>
             <CardTitle>Ask a Question</CardTitle>
             <CardDescription>Generate notes by asking a question on any topic.</CardDescription>
+             <p className="text-sm text-muted-foreground pt-2">
+              <strong>Note:</strong> If you want an answer with side headings, please specify the number of headings you want in your question.
+            </p>
           </CardHeader>
           <CardContent>
             <form ref={questionFormRef} action={handleQuestionSubmit} className="space-y-4">
               <Textarea
                 name="question"
-                placeholder="e.g., Explain the theory of relativity in simple terms."
+                placeholder="e.g., Explain the theory of relativity in simple terms with 5 side headings."
                 className="min-h-[200px]"
                 required
               />
