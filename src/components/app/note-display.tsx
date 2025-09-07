@@ -6,7 +6,8 @@ import { Button } from '@/components/ui/button';
 import { LoaderCircle, Sparkles, Printer } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import katex from 'katex';
-import { useReactToPrint } from 'react-to-print';
+import { PDFDocument, rgb } from 'pdf-lib';
+import html2canvas from 'html2canvas';
 
 interface NoteDisplayProps {
   noteData: { notes: string; } | null;
@@ -57,11 +58,11 @@ const renderContent = (text: string) => {
       }
     });
     
-    processedAnswer = processedAnswer.replace(/\n/g, '<br />');
-
     for (const placeholder in formulaPlaceholders) {
         processedAnswer = processedAnswer.replace(placeholder, formulaPlaceholders[placeholder]);
     }
+    
+    processedAnswer = processedAnswer.replace(/\n/g, '<br />');
 
     return processedAnswer;
   };
@@ -90,10 +91,41 @@ const NoteDisplay: React.FC<NoteDisplayProps> = ({ noteData, isLoading }) => {
     setIsClient(true);
   }, []);
 
-  const handlePrint = useReactToPrint({
-    content: () => printRef.current,
-    documentTitle: 'notes',
-  });
+  const handleDownload = async () => {
+    const element = printRef.current;
+    if (!element) return;
+
+    const canvas = await html2canvas(element, {
+      scale: 2,
+    });
+    const data = canvas.toDataURL('image/png');
+
+    const pdfDoc = await PDFDocument.create();
+    const page = pdfDoc.addPage();
+    const pngImage = await pdfDoc.embedPng(data);
+    const { width, height } = pngImage.scale(0.5);
+    
+    const pageHeight = page.getHeight();
+    const pageWidth = page.getWidth();
+
+    const scale = Math.min(pageWidth / width, pageHeight / height);
+
+    page.drawImage(pngImage, {
+        x: (pageWidth - width * scale) / 2,
+        y: (pageHeight - height * scale) / 2,
+        width: width * scale,
+        height: height* scale
+    });
+
+    const pdfBytes = await pdfDoc.save();
+    const blob = new Blob([pdfBytes], { type: 'application/pdf' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = 'notes.pdf';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
   
   return (
       <Card className="h-full w-full min-h-[calc(100vh-2rem)] shadow-lg border-2 border-primary/20 print-container">
@@ -108,9 +140,9 @@ const NoteDisplay: React.FC<NoteDisplayProps> = ({ noteData, isLoading }) => {
             <CardHeader className="flex flex-row items-center justify-between print-hide">
               <CardTitle className="font-headline text-3xl text-primary-foreground/80">Your Generated Notes</CardTitle>
               {isClient && (
-                 <Button onClick={handlePrint}>
+                 <Button onClick={handleDownload}>
                     <Printer className="mr-2 h-4 w-4" />
-                    Print / Save as PDF
+                    Download PDF
                 </Button>
               )}
             </CardHeader>
