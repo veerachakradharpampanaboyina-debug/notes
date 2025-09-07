@@ -126,6 +126,16 @@ const renderContent = (text: string) => {
 
 const NotePDF = ({ notes }: { notes: string }) => {
   const qaPairs: { question: string, answer: string }[] = [];
+  if (!notes) {
+    return (
+      <Document>
+        <Page size="A4" style={pdfStyles.page}>
+          <Text>No content available to generate PDF.</Text>
+        </Page>
+      </Document>
+    );
+  }
+
   const qaBlocks = notes.split(/(?=^Q:)/m).filter(block => block.trim());
 
   for (const block of qaBlocks) {
@@ -183,7 +193,7 @@ const NoteDisplay: React.FC<NoteDisplayProps> = ({ noteData, isLoading }) => {
           <>
             <CardHeader className="flex flex-row items-center justify-between print-hide">
               <CardTitle className="font-headline text-3xl text-primary-foreground/80">Your Generated Notes</CardTitle>
-              {isClient && (
+              {isClient && noteData && noteData.notes && (
                 <PDFDownloadLink
                   document={<NotePDF notes={noteData.notes} />}
                   fileName="notes.pdf"
