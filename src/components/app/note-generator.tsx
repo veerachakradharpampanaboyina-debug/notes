@@ -83,8 +83,8 @@ const NoteGenerator: React.FC<NoteGeneratorProps> = ({ setNoteData, setIsLoading
               <div className="flex flex-col space-y-2">
                 <SubmitButton>Generate Notes</SubmitButton>
                 {hasNotes && (
-                  <Button onClick={handlePrint} variant="secondary">
-                    <Download className="mr-2" />
+                  <Button onClick={handlePrint} variant="outline">
+                    <Download className="mr-2 h-4 w-4" />
                     Download PDF
                   </Button>
                 )}
