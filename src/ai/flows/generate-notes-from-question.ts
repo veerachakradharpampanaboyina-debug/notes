@@ -44,7 +44,7 @@ const prompt = ai.definePrompt({
 Format your response as a series of questions and answers that break down the main topic.
 Start each question with "Q:" and each answer with "A:". Separate each Q&A pair with a newline. Do not use any markdown symbols like *, **, #, or '''.
 
-For mathematical questions, provide a step-by-step solution. The answer should focus on the mathematical steps and formulas, as if you are writing a solution on a notepad. Avoid adding extra conversational text or lengthy explanations that are not part of the core mathematical derivation.
+For mathematical questions, provide a step-by-step solution. The answer should focus on the mathematical steps and formulas, as if you are writing a solution on a notepad. Avoid adding extra conversational text or lengthy explanations that are not part of the core mathematical derivation. The output for mathematical questions should be in a human-written, notes-style format.
 
 IMPORTANT: Only if the user explicitly asks for "headings" or "subheadings" in their question, should you use them. For very long and detailed answers (more than 3-4 paragraphs), you must break down the answer into smaller sections using markdown sub-headings (e.g., "### Sub-heading"). Each sub-heading must be followed by a detailed explanation of at least 3 to 4 lines. If the user does not ask for headings, provide a normal paragraph-based answer.
 
