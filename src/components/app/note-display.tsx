@@ -13,18 +13,15 @@ interface NoteDisplayProps {
 }
 
 const renderContent = (text: string) => {
-  const qaPairs = [];
-  const parts = text.split(/(^Q:)/m).filter(part => part.trim() !== '');
+  const qaPairs: { question: string, answer: string }[] = [];
+  const qaBlocks = text.split(/(?=^Q:)/m).filter(block => block.trim());
 
-  for (let i = 0; i < parts.length; i += 2) {
-    if (i + 1 < parts.length) {
-      const qAndA = 'Q:' + parts[i+1];
-      const answerIndex = qAndA.indexOf('A:');
-      if (answerIndex !== -1) {
-        const question = qAndA.substring(0, answerIndex).replace('Q:', '').trim();
-        const answer = qAndA.substring(answerIndex).replace('A:', '').trim();
-        qaPairs.push({ question, answer });
-      }
+  for (const block of qaBlocks) {
+    const answerIndex = block.indexOf('A:');
+    if (answerIndex !== -1) {
+      const question = block.substring(2, answerIndex).trim();
+      const answer = block.substring(answerIndex + 2).trim();
+      qaPairs.push({ question, answer });
     }
   }
 
@@ -44,6 +41,10 @@ const renderContent = (text: string) => {
 
 const NoteDisplay: React.FC<NoteDisplayProps> = ({ noteData, isLoading }) => {
   const notes = noteData?.notes;
+  
+  const handlePrint = () => {
+    window.print();
+  };
 
   return (
       <Card className="h-full w-full min-h-[calc(100vh-2rem)] shadow-lg border-2 border-primary/20 print-container">
@@ -57,6 +58,10 @@ const NoteDisplay: React.FC<NoteDisplayProps> = ({ noteData, isLoading }) => {
           <>
             <CardHeader className="flex flex-row items-center justify-between print-hide">
               <CardTitle className="font-headline text-3xl text-primary-foreground/80">Your Generated Notes</CardTitle>
+              <Button onClick={handlePrint} variant="outline">
+                <Download className="mr-2 h-4 w-4" />
+                Download PDF
+              </Button>
             </CardHeader>
             <CardContent>
               <div className="prose prose-lg max-w-none text-foreground font-body">
