@@ -181,7 +181,7 @@ const NoteDisplay: React.FC<NoteDisplayProps> = ({ noteData, isLoading }) => {
             <h2 className="text-2xl font-headline text-primary-foreground">Generating Notes...</h2>
             <p className="text-muted-foreground mt-2">The AI is working its magic. Please wait a moment.</p>
           </div>
-        ) : notes ? (
+        ) : noteData && notes ? (
           <>
             <CardHeader className="flex flex-row items-center justify-between print-hide">
               <CardTitle className="font-headline text-3xl text-primary-foreground/80">Your Generated Notes</CardTitle>
