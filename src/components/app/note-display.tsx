@@ -13,27 +13,18 @@ interface NoteDisplayProps {
 }
 
 const renderContent = (text: string) => {
-  const lines = text.split('\n').filter(line => line.trim() !== '');
   const qaPairs = [];
-  for (let i = 0; i < lines.length; i++) {
-    if (lines[i].startsWith('Q:')) {
-      const question = lines[i].substring(2).trim();
-      let answer = '';
-      
-      if (lines[i + 1] && lines[i+1].startsWith('A:')) {
-        let j = i + 1;
-        while (j < lines.length && !lines[j].startsWith('Q:')) {
-          answer += lines[j] + '\n';
-          j++;
-        }
-        answer = answer.substring(2).trim(); 
-        i = j - 1;
-      } else {
-        answer = 'No answer provided.';
-        i++;
+  const parts = text.split(/(^Q:)/m).filter(part => part.trim() !== '');
+
+  for (let i = 0; i < parts.length; i += 2) {
+    if (i + 1 < parts.length) {
+      const qAndA = 'Q:' + parts[i+1];
+      const answerIndex = qAndA.indexOf('A:');
+      if (answerIndex !== -1) {
+        const question = qAndA.substring(0, answerIndex).replace('Q:', '').trim();
+        const answer = qAndA.substring(answerIndex).replace('A:', '').trim();
+        qaPairs.push({ question, answer });
       }
-      
-      qaPairs.push({ question, answer });
     }
   }
 
@@ -50,7 +41,6 @@ const renderContent = (text: string) => {
     </div>
   ));
 };
-
 
 const NoteDisplay: React.FC<NoteDisplayProps> = ({ noteData, isLoading }) => {
   const notes = noteData?.notes;
