@@ -58,7 +58,7 @@ const renderContent = (text: string) => {
   };
 
   return qaPairs.map((pair, index) => (
-    <div key={index} className="mb-6 break-inside-avoid">
+    <div key={index} className="mb-6 break-inside-avoid qa-block">
       <p className="font-bold text-lg mb-1">Question {index + 1}: {pair.question}</p>
       {pair.answer && (
         <div className="text-base mb-2 flex items-start">
@@ -81,19 +81,6 @@ const NoteDisplay: React.FC<NoteDisplayProps> = ({ noteData, isLoading }) => {
     const content = notesContentRef.current;
     if (!content) return;
   
-    document.body.classList.add('print-styles-active');
-  
-    const canvas = await html2canvas(content, {
-      scale: 2,
-      useCORS: true,
-      logging: true,
-      windowWidth: content.scrollWidth,
-      windowHeight: content.scrollHeight,
-    });
-  
-    document.body.classList.remove('print-styles-active');
-    
-    const imgData = canvas.toDataURL('image/png');
     const pdf = new jsPDF({
       orientation: 'portrait',
       unit: 'pt',
@@ -103,23 +90,39 @@ const NoteDisplay: React.FC<NoteDisplayProps> = ({ noteData, isLoading }) => {
     const pdfWidth = pdf.internal.pageSize.getWidth();
     const pdfHeight = pdf.internal.pageSize.getHeight();
     const margin = 40;
+    const contentWidth = pdfWidth - margin * 2;
+    let yPosition = margin;
   
-    const contentWidth = pdfWidth - (margin * 2);
-    const contentHeight = (contentWidth / canvas.width) * canvas.height;
-    
-    let heightLeft = contentHeight;
-    let position = 0;
-    
-    pdf.addImage(imgData, 'PNG', margin, margin, contentWidth, contentHeight);
-    heightLeft -= (pdfHeight - (2 * margin));
+    document.body.classList.add('print-styles-active');
   
-    while (heightLeft > 0) {
-      position -= (pdfHeight - (2 * margin));
-      pdf.addPage();
-      pdf.addImage(imgData, 'PNG', margin, position, contentWidth, contentHeight);
-      heightLeft -= (pdfHeight - (2 * margin));
+    const qaBlocks = content.querySelectorAll('.qa-block');
+  
+    for (let i = 0; i < qaBlocks.length; i++) {
+      const block = qaBlocks[i] as HTMLElement;
+      
+      const canvas = await html2canvas(block, {
+        scale: 2,
+        useCORS: true,
+        logging: true,
+        width: block.offsetWidth,
+        windowWidth: block.scrollWidth,
+        windowHeight: block.scrollHeight,
+      });
+  
+      const imgData = canvas.toDataURL('image/png');
+      const imgProps = pdf.getImageProperties(imgData);
+      const imgHeight = (imgProps.height * contentWidth) / imgProps.width;
+  
+      if (yPosition + imgHeight > pdfHeight - margin) {
+        pdf.addPage();
+        yPosition = margin;
+      }
+  
+      pdf.addImage(imgData, 'PNG', margin, yPosition, contentWidth, imgHeight);
+      yPosition += imgHeight + 10; 
     }
-    
+  
+    document.body.classList.remove('print-styles-active');
     pdf.save('notes.pdf');
   };
 
