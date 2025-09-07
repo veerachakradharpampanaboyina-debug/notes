@@ -3,7 +3,7 @@
 
 import React, { useEffect, useState, useRef } from 'react';
 import { Button } from '@/components/ui/button';
-import { Download, LoaderCircle, Sparkles, Printer } from 'lucide-react';
+import { LoaderCircle, Sparkles, Printer } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import katex from 'katex';
 import { useReactToPrint } from 'react-to-print';
@@ -32,7 +32,7 @@ const renderContent = (text: string) => {
   }
   
   const processAnswer = (answer: string) => {
-    let processedAnswer = answer.replace(/### (.*)/g, '<h3 class="text-md font-bold my-2">$1</h3>').replace(/\n/g, '<br />');
+    let processedAnswer = answer.replace(/### (.*)/g, '<h3 class="text-md font-bold my-2">$1</h3>');
 
     processedAnswer = processedAnswer.replace(/\$\$([\s\S]*?)\$\$/g, (match, formula) => {
       try {
@@ -52,6 +52,8 @@ const renderContent = (text: string) => {
       }
     });
     
+    processedAnswer = processedAnswer.replace(/\n/g, '<br />');
+
     return processedAnswer;
   };
 
