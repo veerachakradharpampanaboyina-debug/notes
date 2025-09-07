@@ -13,7 +13,7 @@ import {
   View,
   StyleSheet,
   Font,
-  PDFDownloadLink,
+  pdf,
 } from '@react-pdf/renderer';
 
 interface NoteDisplayProps {
@@ -178,11 +178,38 @@ const NotePDF = ({ notes }: { notes: string }) => {
 
 const NoteDisplay: React.FC<NoteDisplayProps> = ({ noteData, isLoading }) => {
   const [isClient, setIsClient] = useState(false);
+  const [isDownloading, setIsDownloading] = useState(false);
 
   useEffect(() => {
     setIsClient(true);
   }, []);
   
+  const handleDownload = async () => {
+    if (!noteData || !noteData.notes) return;
+    
+    setIsDownloading(true);
+    try {
+      const doc = <NotePDF notes={noteData.notes} />;
+      const asPdf = pdf([]); // Create an empty PDF instance
+      asPdf.updateContainer(doc); // Update the instance with your document
+      const blob = await asPdf.toBlob();
+      
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'notes.pdf';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+
+    } catch (error) {
+      console.error("Failed to generate PDF", error);
+    } finally {
+      setIsDownloading(false);
+    }
+  };
+
   return (
       <Card className="h-full w-full min-h-[calc(100vh-2rem)] shadow-lg border-2 border-primary/20 print-container">
         {isLoading ? (
@@ -195,22 +222,15 @@ const NoteDisplay: React.FC<NoteDisplayProps> = ({ noteData, isLoading }) => {
           <>
             <CardHeader className="flex flex-row items-center justify-between print-hide">
               <CardTitle className="font-headline text-3xl text-primary-foreground/80">Your Generated Notes</CardTitle>
-              {isClient && noteData && noteData.notes && (
-                <PDFDownloadLink
-                  document={<NotePDF notes={noteData.notes} />}
-                  fileName="notes.pdf"
-                >
-                  {({ loading }) => (
-                     <Button disabled={loading}>
-                      {loading ? (
-                        <LoaderCircle className="mr-2 h-4 w-4 animate-spin" />
-                      ) : (
-                        <Download className="mr-2 h-4 w-4" />
-                      )}
-                      Download PDF
-                    </Button>
+              {isClient && (
+                <Button onClick={handleDownload} disabled={isDownloading}>
+                  {isDownloading ? (
+                    <LoaderCircle className="mr-2 h-4 w-4 animate-spin" />
+                  ) : (
+                    <Download className="mr-2 h-4 w-4" />
                   )}
-                </PDFDownloadLink>
+                  Download PDF
+                </Button>
               )}
             </CardHeader>
             <CardContent>
