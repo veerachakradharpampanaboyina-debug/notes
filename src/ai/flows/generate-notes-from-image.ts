@@ -23,7 +23,11 @@ export type GenerateNotesFromImageInput = z.infer<
 >;
 
 const GenerateNotesFromImageOutputSchema = z.object({
-  notes: z.string().describe('The notes generated from the image.'),
+  notes: z
+    .string()
+    .describe(
+      'The notes generated from the image in a structured Q&A format, like "Q: ...\\nA: ..." for each point.'
+    ),
 });
 export type GenerateNotesFromImageOutput = z.infer<
   typeof GenerateNotesFromImageOutputSchema
@@ -39,7 +43,13 @@ const prompt = ai.definePrompt({
   name: 'generateNotesFromImagePrompt',
   input: {schema: GenerateNotesFromImageInputSchema},
   output: {schema: GenerateNotesFromImageOutputSchema},
-  prompt: `You are an expert note-taker. Generate notes summarizing the content of the following image.  Be concise and focus on the key points.
+  prompt: `You are an expert note-taker. Your goal is to summarize the content of the following image in a structured and informative way.
+
+Format your response as a series of questions and answers that break down the key information in the image.
+Start each question with "Q:" and each answer with "A:". Separate each Q&A pair with a newline.
+For example:
+Q: What is the main subject of the image?
+A: The main subject is a whiteboard with handwritten notes.
 
 Image: {{media url=photoDataUri}}`,
 });

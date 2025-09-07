@@ -3,7 +3,6 @@
 import React from 'react';
 import { Button } from '@/components/ui/button';
 import { Download, LoaderCircle, Sparkles } from 'lucide-react';
-import Image from 'next/image';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 interface NoteDisplayProps {
@@ -11,27 +10,26 @@ interface NoteDisplayProps {
   isLoading: boolean;
 }
 
-const renderContentWithImages = (text: string) => {
-  const paragraphs = text.split('\n').filter(p => p.trim() !== '');
-  let imageCounter = 0;
-  return paragraphs.map((p, index) => (
-    <React.Fragment key={index}>
-      <p className="mb-4 text-justify leading-relaxed">{p}</p>
-      {(index + 1) % 3 === 0 && index < paragraphs.length - 1 && (
-        <div className={`my-8 clear-both ${imageCounter++ % 2 === 0 ? 'float-right ml-6' : 'float-left mr-6'} w-full sm:w-1/3 print-hide`}>
-          <Image
-            src={`https://picsum.photos/400/300?random=${index}`}
-            alt="Related context image"
-            width={400}
-            height={300}
-            className="rounded-lg shadow-md aspect-[4/3] object-cover"
-            data-ai-hint="nature abstract"
-          />
-        </div>
-      )}
-    </React.Fragment>
+const renderContent = (text: string) => {
+  const lines = text.split('\n').filter(line => line.trim() !== '');
+  const qaPairs = [];
+  for (let i = 0; i < lines.length; i++) {
+    if (lines[i].startsWith('Q:')) {
+      const question = lines[i].substring(2).trim();
+      const answer = (lines[i + 1] && lines[i+1].startsWith('A:')) ? lines[i + 1].substring(2).trim() : 'No answer provided.';
+      qaPairs.push({ question, answer });
+      i++; // Skip the answer line
+    }
+  }
+
+  return qaPairs.map((pair, index) => (
+    <div key={index} className="mb-6">
+      <p className="font-semibold text-lg mb-2 text-primary">{pair.question}</p>
+      <p className="text-muted-foreground leading-relaxed">{pair.answer}</p>
+    </div>
   ));
 };
+
 
 const NoteDisplay: React.FC<NoteDisplayProps> = ({ notes, isLoading }) => {
   const handlePrint = () => {
@@ -58,7 +56,7 @@ const NoteDisplay: React.FC<NoteDisplayProps> = ({ notes, isLoading }) => {
             </CardHeader>
             <CardContent>
               <div className="prose prose-lg max-w-none text-foreground font-body">
-                {renderContentWithImages(notes)}
+                {renderContent(notes)}
               </div>
             </CardContent>
           </>

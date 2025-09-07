@@ -19,7 +19,11 @@ export type GenerateNotesFromQuestionInput = z.infer<
 >;
 
 const GenerateNotesFromQuestionOutputSchema = z.object({
-  notes: z.string().describe('The generated notes.'),
+  notes: z
+    .string()
+    .describe(
+      'The generated notes in a structured Q&A format, like "Q: ...\\nA: ..." for each point.'
+    ),
 });
 export type GenerateNotesFromQuestionOutput = z.infer<
   typeof GenerateNotesFromQuestionOutputSchema
@@ -35,7 +39,15 @@ const prompt = ai.definePrompt({
   name: 'generateNotesFromQuestionPrompt',
   input: {schema: GenerateNotesFromQuestionInputSchema},
   output: {schema: GenerateNotesFromQuestionOutputSchema},
-  prompt: `You are an expert note taker. Please create notes that answer the following question: {{{question}}}`,
+  prompt: `You are an expert note taker. Your goal is to provide a comprehensive answer to the user's question.
+  
+Format your response as a series of questions and answers that break down the main topic.
+Start each question with "Q:" and each answer with "A:". Separate each Q&A pair with a newline.
+For example:
+Q: What is the main point?
+A: This is the answer to the main point.
+
+User's question: {{{question}}}`,
 });
 
 const generateNotesFromQuestionFlow = ai.defineFlow(
