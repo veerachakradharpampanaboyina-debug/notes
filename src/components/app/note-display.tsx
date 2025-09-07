@@ -54,7 +54,6 @@ const NoteDisplay: React.FC<NoteDisplayProps> = ({ noteData, isLoading }) => {
     const content = notesContentRef.current;
     if (!content) return;
 
-    // Temporarily apply print styles for PDF generation
     document.body.classList.add('print-styles-active');
 
     const canvas = await html2canvas(content, {
@@ -62,21 +61,40 @@ const NoteDisplay: React.FC<NoteDisplayProps> = ({ noteData, isLoading }) => {
       useCORS: true,
       logging: true,
       windowWidth: content.scrollWidth,
-      windowHeight: content.scrollHeight
+      windowHeight: content.scrollHeight,
     });
 
-    // Remove print styles
     document.body.classList.remove('print-styles-active');
     
     const imgData = canvas.toDataURL('image/png');
+    const imgWidth = canvas.width;
+    const imgHeight = canvas.height;
     
     const pdf = new jsPDF({
       orientation: 'portrait',
       unit: 'px',
-      format: [canvas.width, canvas.height]
+      format: 'a4'
     });
 
-    pdf.addImage(imgData, 'PNG', 0, 0, canvas.width, canvas.height);
+    const pdfWidth = pdf.internal.pageSize.getWidth();
+    const pdfHeight = pdf.internal.pageSize.getHeight();
+    const margin = 40; // 40px margin
+
+    const contentWidth = pdfWidth - (margin * 2);
+    const contentHeight = (contentWidth / imgWidth) * imgHeight;
+    let heightLeft = contentHeight;
+    let position = margin;
+
+    pdf.addImage(imgData, 'PNG', margin, position, contentWidth, contentHeight);
+    heightLeft -= (pdfHeight - (margin * 2));
+
+    while (heightLeft > 0) {
+      position = -pdfHeight + (margin * 2);
+      pdf.addPage();
+      pdf.addImage(imgData, 'PNG', margin, position, contentWidth, contentHeight);
+      heightLeft -= (pdfHeight - (margin * 2));
+    }
+    
     pdf.save('notes.pdf');
   };
 
