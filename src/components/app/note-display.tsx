@@ -37,8 +37,7 @@ const NoteDisplay: React.FC<NoteDisplayProps> = ({ notes, isLoading }) => {
   };
 
   return (
-    <main className="flex-1 p-4 md:p-6 print-container">
-      <Card className="h-full w-full min-h-[calc(100vh-2rem)] shadow-lg border-2 border-primary/20">
+      <Card className="h-full w-full min-h-[calc(100vh-2rem)] shadow-lg border-2 border-primary/20 print-container">
         {isLoading ? (
           <div className="flex flex-col items-center justify-center h-full text-center">
             <LoaderCircle className="w-16 h-16 animate-spin text-primary mb-4" />
@@ -70,7 +69,6 @@ const NoteDisplay: React.FC<NoteDisplayProps> = ({ notes, isLoading }) => {
           </div>
         )}
       </Card>
-    </main>
   );
 };
 

@@ -11,7 +11,6 @@ import { generateNotesFromQuestionAction, generateNotesFromImageAction } from '@
 import { FileQuestion, ImageUp, LoaderCircle } from 'lucide-react';
 import Image from 'next/image';
 import { Logo } from './icons';
-import { SidebarHeader, SidebarContent, SidebarFooter, SidebarTrigger } from '@/components/ui/sidebar';
 
 interface NoteGeneratorProps {
   setNotes: (notes: string | null) => void;
@@ -92,18 +91,13 @@ const NoteGenerator: React.FC<NoteGeneratorProps> = ({ setNotes, setIsLoading, s
   };
 
   return (
-    <>
-      <SidebarHeader className="print-hide">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <Logo className="w-8 h-8 text-primary" />
-            <h2 className="text-lg font-headline font-semibold">Notes AI</h2>
-          </div>
-          <SidebarTrigger />
+    <div className="flex flex-col h-full">
+        <div className="flex items-center gap-2 p-2">
+          <Logo className="w-8 h-8 text-primary" />
+          <h2 className="text-lg font-headline font-semibold text-foreground">Notes AI</h2>
         </div>
-      </SidebarHeader>
-      <SidebarContent className="p-0 print-hide">
-        <Tabs defaultValue="question" className="w-full">
+      
+        <Tabs defaultValue="question" className="w-full flex-1">
           <TabsList className="grid w-full grid-cols-2">
             <TabsTrigger value="question">
               <FileQuestion className="mr-2 h-4 w-4" /> Question
@@ -113,7 +107,7 @@ const NoteGenerator: React.FC<NoteGeneratorProps> = ({ setNotes, setIsLoading, s
             </TabsTrigger>
           </TabsList>
           <TabsContent value="question">
-            <Card className="border-0 shadow-none">
+            <Card className="border-0 shadow-none bg-transparent">
               <CardHeader>
                 <CardTitle>Ask a Question</CardTitle>
                 <CardDescription>Generate notes by asking a question on any topic.</CardDescription>
@@ -133,7 +127,7 @@ const NoteGenerator: React.FC<NoteGeneratorProps> = ({ setNotes, setIsLoading, s
             </Card>
           </TabsContent>
           <TabsContent value="image">
-            <Card className="border-0 shadow-none">
+            <Card className="border-0 shadow-none bg-transparent">
               <CardHeader>
                 <CardTitle>Upload an Image</CardTitle>
                 <CardDescription>Generate notes from an image of a document, whiteboard, etc.</CardDescription>
@@ -153,11 +147,11 @@ const NoteGenerator: React.FC<NoteGeneratorProps> = ({ setNotes, setIsLoading, s
             </Card>
           </TabsContent>
         </Tabs>
-      </SidebarContent>
-      <SidebarFooter className='p-2 print-hide'>
-        <p className='text-xs text-muted-foreground text-center'>&copy; A.Uma Maheswari Notes AI</p>
-      </SidebarFooter>
-    </>
+
+        <div className='p-2'>
+            <p className='text-xs text-muted-foreground text-center'>&copy; A.Uma Maheswari Notes AI</p>
+        </div>
+    </div>
   );
 };
 

@@ -1,7 +1,6 @@
 'use client';
 
 import { useState } from 'react';
-import { SidebarProvider, Sidebar, SidebarInset } from '@/components/ui/sidebar';
 import NoteGenerator from '@/components/app/note-generator';
 import NoteDisplay from '@/components/app/note-display';
 import { useToast } from '@/hooks/use-toast';
@@ -22,19 +21,17 @@ export default function AppPage() {
   };
 
   return (
-    <SidebarProvider>
-      <div className="min-h-screen">
-        <Sidebar>
-          <NoteGenerator
-            setNotes={setNotes}
-            setIsLoading={setIsLoading}
-            setError={handleSetError}
-          />
-        </Sidebar>
-        <SidebarInset>
-          <NoteDisplay notes={notes} isLoading={isLoading} />
-        </SidebarInset>
+    <div className="grid md:grid-cols-[350px_1fr] min-h-screen">
+      <div className="bg-muted/40 p-4 border-r">
+        <NoteGenerator
+          setNotes={setNotes}
+          setIsLoading={setIsLoading}
+          setError={handleSetError}
+        />
       </div>
-    </SidebarProvider>
+      <div className="p-4">
+        <NoteDisplay notes={notes} isLoading={isLoading} />
+      </div>
+    </div>
   );
 }
