@@ -53,9 +53,9 @@ const NoteDisplay: React.FC<NoteDisplayProps> = ({ noteData, isLoading }) => {
   const handleDownload = async () => {
     const content = notesContentRef.current;
     if (!content) return;
-
+  
     document.body.classList.add('print-styles-active');
-
+  
     const canvas = await html2canvas(content, {
       scale: 2,
       useCORS: true,
@@ -63,41 +63,41 @@ const NoteDisplay: React.FC<NoteDisplayProps> = ({ noteData, isLoading }) => {
       windowWidth: content.scrollWidth,
       windowHeight: content.scrollHeight,
     });
-
+  
     document.body.classList.remove('print-styles-active');
-    
+      
     const imgData = canvas.toDataURL('image/png');
     const imgWidth = canvas.width;
     const imgHeight = canvas.height;
-    
+      
     const pdf = new jsPDF({
       orientation: 'portrait',
       unit: 'px',
       format: 'a4'
     });
-
+  
     const pdfWidth = pdf.internal.pageSize.getWidth();
     const pdfHeight = pdf.internal.pageSize.getHeight();
-    const margin = 40; // 40px margin
-
+    const margin = 40;
+  
     const contentWidth = pdfWidth - (margin * 2);
     const contentHeight = (contentWidth / imgWidth) * imgHeight;
+    
     let heightLeft = contentHeight;
     let position = margin;
-
+  
     pdf.addImage(imgData, 'PNG', margin, position, contentWidth, contentHeight);
-    heightLeft -= (pdfHeight - (margin * 2));
-
+    heightLeft -= (pdfHeight - margin);
+  
     while (heightLeft > 0) {
-      position = -pdfHeight + (margin * 2);
+      position = heightLeft - contentHeight;
       pdf.addPage();
       pdf.addImage(imgData, 'PNG', margin, position, contentWidth, contentHeight);
-      heightLeft -= (pdfHeight - (margin * 2));
+      heightLeft -= (pdfHeight - margin);
     }
-    
+      
     pdf.save('notes.pdf');
   };
-
 
   return (
       <Card className="h-full w-full min-h-[calc(100vh-2rem)] shadow-lg border-2 border-primary/20 print-container">
