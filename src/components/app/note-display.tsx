@@ -75,6 +75,7 @@ const renderContent = (text: string) => {
 const NoteDisplay: React.FC<NoteDisplayProps> = ({ noteData, isLoading }) => {
   const [isClient, setIsClient] = useState(false);
   const printRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     setIsClient(true);
@@ -83,6 +84,12 @@ const NoteDisplay: React.FC<NoteDisplayProps> = ({ noteData, isLoading }) => {
   const handlePrint = useReactToPrint({
     content: () => printRef.current,
     documentTitle: 'notes',
+    trigger: () => (
+      <Button ref={triggerRef}>
+        <Printer className="mr-2 h-4 w-4" />
+        Print / Save as PDF
+      </Button>
+    ),
   });
   
   return (
@@ -97,12 +104,7 @@ const NoteDisplay: React.FC<NoteDisplayProps> = ({ noteData, isLoading }) => {
           <>
             <CardHeader className="flex flex-row items-center justify-between print-hide">
               <CardTitle className="font-headline text-3xl text-primary-foreground/80">Your Generated Notes</CardTitle>
-              {isClient && (
-                <Button onClick={handlePrint}>
-                  <Printer className="mr-2 h-4 w-4" />
-                  Print / Save as PDF
-                </Button>
-              )}
+              {isClient && handlePrint}
             </CardHeader>
             <CardContent>
               <div ref={printRef} id="notes-content" className="prose prose-lg max-w-none text-foreground font-body bg-card p-4">
