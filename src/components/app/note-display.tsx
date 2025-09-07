@@ -97,33 +97,57 @@ const NoteDisplay: React.FC<NoteDisplayProps> = ({ noteData, isLoading }) => {
   const handleDownload = async () => {
     const element = printRef.current;
     if (!element) return;
-
-    // Temporarily make the print area visible for accurate canvas capture
-    const originalVisibility = element.style.visibility;
-    element.style.visibility = 'visible';
-
+  
     const canvas = await html2canvas(element, {
-      scale: 2, // Higher scale for better quality
+      scale: 2,
+      windowWidth: element.scrollWidth,
+      windowHeight: element.scrollHeight,
+      scrollY: -window.scrollY,
       useCORS: true,
-      logging: false,
+      allowTaint: true,
     });
-
-    element.style.visibility = originalVisibility;
-
+  
     const imgData = canvas.toDataURL('image/png');
-
     const pdfDoc = await PDFDocument.create();
     const pngImage = await pdfDoc.embedPng(imgData);
-
-    const page = pdfDoc.addPage([canvas.width / 2, canvas.height / 2]);
-
-    page.drawImage(pngImage, {
-        x: 0,
-        y: 0,
-        width: page.getWidth(),
-        height: page.getHeight(),
-    });
-
+  
+    const a4_width_pt = 595.28;
+    const a4_height_pt = 841.89;
+  
+    const canvasAspectRatio = canvas.width / canvas.height;
+    const pageAspectRatio = a4_width_pt / a4_height_pt;
+  
+    let pdfImageWidth = a4_width_pt;
+    let pdfImageHeight = a4_width_pt / canvasAspectRatio;
+  
+    if (canvasAspectRatio < pageAspectRatio) {
+        pdfImageHeight = a4_height_pt;
+        pdfImageWidth = a4_height_pt * canvasAspectRatio;
+    }
+  
+    const totalPdfHeight = pdfImageHeight;
+    let yOffset = 0;
+  
+    while(yOffset < totalPdfHeight) {
+        const page = pdfDoc.addPage([a4_width_pt, a4_height_pt]);
+        const remainingHeight = totalPdfHeight - yOffset;
+        const pageContentHeight = Math.min(a4_height_pt, remainingHeight);
+        
+        page.drawImage(pngImage, {
+            x: (a4_width_pt - pdfImageWidth) / 2,
+            y: a4_height_pt - pageContentHeight,
+            width: pdfImageWidth,
+            height: totalPdfHeight, 
+            clip: {
+                x: 0,
+                y: yOffset,
+                width: canvas.width,
+                height: pageContentHeight / (totalPdfHeight / canvas.height)
+            }
+        });
+        yOffset += pageContentHeight;
+    }
+  
     const pdfBytes = await pdfDoc.save();
     const blob = new Blob([pdfBytes], { type: 'application/pdf' });
     const link = document.createElement('a');
