@@ -185,9 +185,9 @@ const NoteDisplay: React.FC<NoteDisplayProps> = ({ noteData, isLoading }) => {
           <>
             <CardHeader className="flex flex-row items-center justify-between print-hide">
               <CardTitle className="font-headline text-3xl text-primary-foreground/80">Your Generated Notes</CardTitle>
-              {isClient && typeof notes === 'string' && notes.length > 0 && (
+              {isClient && noteData && typeof noteData.notes === 'string' && noteData.notes.length > 0 && (
                 <PDFDownloadLink
-                  document={<NotePDF notes={notes} />}
+                  document={<NotePDF notes={noteData.notes} />}
                   fileName="notes.pdf"
                 >
                   {({ loading }) => (
