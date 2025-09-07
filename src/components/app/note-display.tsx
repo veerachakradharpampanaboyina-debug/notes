@@ -170,8 +170,6 @@ const NoteDisplay: React.FC<NoteDisplayProps> = ({ noteData, isLoading }) => {
   useEffect(() => {
     setIsClient(true);
   }, []);
-
-  const notes = noteData?.notes;
   
   return (
       <Card className="h-full w-full min-h-[calc(100vh-2rem)] shadow-lg border-2 border-primary/20 print-container">
@@ -181,11 +179,11 @@ const NoteDisplay: React.FC<NoteDisplayProps> = ({ noteData, isLoading }) => {
             <h2 className="text-2xl font-headline text-primary-foreground">Generating Notes...</h2>
             <p className="text-muted-foreground mt-2">The AI is working its magic. Please wait a moment.</p>
           </div>
-        ) : noteData && notes ? (
+        ) : noteData && noteData.notes ? (
           <>
             <CardHeader className="flex flex-row items-center justify-between print-hide">
               <CardTitle className="font-headline text-3xl text-primary-foreground/80">Your Generated Notes</CardTitle>
-              {isClient && noteData && typeof noteData.notes === 'string' && noteData.notes.length > 0 && (
+              {isClient && (
                 <PDFDownloadLink
                   document={<NotePDF notes={noteData.notes} />}
                   fileName="notes.pdf"
@@ -205,7 +203,7 @@ const NoteDisplay: React.FC<NoteDisplayProps> = ({ noteData, isLoading }) => {
             </CardHeader>
             <CardContent>
               <div id="notes-content" className="prose prose-lg max-w-none text-foreground font-body">
-                {renderContent(notes)}
+                {renderContent(noteData.notes)}
               </div>
             </CardContent>
           </>
