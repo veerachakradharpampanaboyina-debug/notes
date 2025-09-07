@@ -80,7 +80,12 @@ const generateNotesFromQuestionFlow = ai.defineFlow(
     outputSchema: GenerateNotesFromQuestionOutputSchema,
   },
   async input => {
-    const {output} = await prompt(input);
-    return output!;
+    const llmResponse = await prompt(input);
+    const diagramToolOutput = llmResponse.toolRequest?.tool('generateDiagram')?.output as { diagram: string } | undefined;
+    
+    return {
+      notes: llmResponse.output!.notes,
+      diagram: diagramToolOutput?.diagram,
+    };
   }
 );
