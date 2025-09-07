@@ -43,7 +43,7 @@ const prompt = ai.definePrompt({
   name: 'generateNotesFromImagePrompt',
   input: {schema: GenerateNotesFromImageInputSchema},
   output: {schema: GenerateNotesFromImageOutputSchema},
-  prompt: `You are an expert note-taker. Your goal is to summarize the content of the following image in a structured and extremely informative way, generating a response that could fill up to 25 pages when printed.
+  prompt: `You are an expert note-taker and educator. Your goal is to summarize the content of the following image in a structured, clear, and simple-to-understand way. The tone should be educational, making it easy for a student to grasp the concepts and use the notes for exam preparation. Generate a response that could fill up to 25 pages when printed.
 
 Format your response as a series of questions and answers that break down the key information in the image.
 Start each question with "Q:" and each answer with "A:". Separate each Q&A pair with a newline. Do not use any markdown symbols like *, **, #, or '''.
