@@ -23,11 +23,12 @@ export default function AppPage() {
 
   return (
     <div className="grid md:grid-cols-[350px_1fr] min-h-screen">
-      <div className="bg-muted/40 p-4 border-r">
+      <div className="bg-muted/40 p-4 border-r print-hide">
         <NoteGenerator
           setNoteData={setNoteData}
           setIsLoading={setIsLoading}
           setError={handleSetError}
+          hasNotes={!!noteData}
         />
       </div>
       <div className="p-4">

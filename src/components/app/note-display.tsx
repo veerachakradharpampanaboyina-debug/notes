@@ -8,7 +8,7 @@ import { GenerateNotesFromQuestionOutput } from '@/ai/flows/generate-notes-from-
 import Image from 'next/image';
 
 interface NoteDisplayProps {
-  noteData: GenerateNotesFromQuestionOutput & { diagram?: string } | null;
+  noteData: GenerateNotesFromQuestionOutput | null;
   isLoading: boolean;
 }
 
@@ -53,12 +53,7 @@ const renderContent = (text: string) => {
 
 
 const NoteDisplay: React.FC<NoteDisplayProps> = ({ noteData, isLoading }) => {
-  const handlePrint = () => {
-    window.print();
-  };
-
   const notes = noteData?.notes;
-  const diagram = noteData?.diagram;
 
   return (
       <Card className="h-full w-full min-h-[calc(100vh-2rem)] shadow-lg border-2 border-primary/20 print-container">
@@ -72,23 +67,11 @@ const NoteDisplay: React.FC<NoteDisplayProps> = ({ noteData, isLoading }) => {
           <>
             <CardHeader className="flex flex-row items-center justify-between print-hide">
               <CardTitle className="font-headline text-3xl text-primary-foreground/80">Your Generated Notes</CardTitle>
-              <Button onClick={handlePrint} variant="secondary">
-                <Download className="mr-2" />
-                Download PDF
-              </Button>
             </CardHeader>
             <CardContent>
               <div className="prose prose-lg max-w-none text-foreground font-body">
                 {renderContent(notes)}
               </div>
-              {diagram && (
-                <div className="mt-8">
-                  <h3 className="text-2xl font-bold mb-4 text-primary">Block Diagram</h3>
-                  <div className="relative aspect-video w-full overflow-hidden rounded-md border">
-                    <Image src={diagram} alt="Generated block diagram" layout="fill" objectFit="contain" />
-                  </div>
-                </div>
-              )}
             </CardContent>
           </>
         ) : (

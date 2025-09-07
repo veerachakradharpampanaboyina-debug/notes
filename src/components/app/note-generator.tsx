@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { generateNotesFromQuestionAction } from '@/app/actions';
-import { LoaderCircle } from 'lucide-react';
+import { Download, LoaderCircle } from 'lucide-react';
 import { Logo } from './icons';
 import { GenerateNotesFromQuestionOutput } from '@/ai/flows/generate-notes-from-question';
 
@@ -14,6 +14,7 @@ interface NoteGeneratorProps {
   setNoteData: (data: GenerateNotesFromQuestionOutput | null) => void;
   setIsLoading: (isLoading: boolean) => void;
   setError: (error: string | null) => void;
+  hasNotes: boolean;
 }
 
 function SubmitButton({ children }: { children: React.ReactNode }) {
@@ -25,7 +26,7 @@ function SubmitButton({ children }: { children: React.ReactNode }) {
   );
 }
 
-const NoteGenerator: React.FC<NoteGeneratorProps> = ({ setNoteData, setIsLoading, setError }) => {
+const NoteGenerator: React.FC<NoteGeneratorProps> = ({ setNoteData, setIsLoading, setError, hasNotes }) => {
   const [isPending, startTransition] = useTransition();
   const [questionState, questionAction] = useActionState(generateNotesFromQuestionAction, { error: undefined, data: undefined });
   const questionFormRef = React.useRef<HTMLFormElement>(null);
@@ -49,6 +50,10 @@ const NoteGenerator: React.FC<NoteGeneratorProps> = ({ setNoteData, setIsLoading
   const handleQuestionSubmit = (formData: FormData) => {
     setNoteData(null);
     startTransition(() => questionAction(formData));
+  };
+  
+  const handlePrint = () => {
+    window.print();
   };
 
   return (
@@ -75,12 +80,20 @@ const NoteGenerator: React.FC<NoteGeneratorProps> = ({ setNoteData, setIsLoading
                 required
               />
               {questionState?.error && <p className="text-sm text-destructive">{questionState.error}</p>}
-              <SubmitButton>Generate Notes</SubmitButton>
+              <div className="flex flex-col space-y-2">
+                <SubmitButton>Generate Notes</SubmitButton>
+                {hasNotes && (
+                  <Button onClick={handlePrint} variant="secondary">
+                    <Download className="mr-2" />
+                    Download PDF
+                  </Button>
+                )}
+              </div>
             </form>
           </CardContent>
         </Card>
 
-        <div className='p-2'>
+        <div className='p-2 mt-auto'>
             <p className='text-xs text-muted-foreground text-center'>&copy; A.Uma Maheswari Notes AI</p>
         </div>
     </div>
