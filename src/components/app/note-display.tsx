@@ -1,10 +1,9 @@
 'use client';
 
-import React, { useRef } from 'react';
+import React from 'react';
 import { Button } from '@/components/ui/button';
 import { Download, LoaderCircle, Sparkles } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import jsPDF from 'jspdf';
 import katex from 'katex';
 
 interface NoteDisplayProps {
@@ -57,13 +56,13 @@ const renderContent = (text: string) => {
   };
 
   return qaPairs.map((pair, index) => (
-    <div key={index} className="mb-6 break-inside-avoid qa-block">
+    <div key={index} className="mb-6 break-inside-avoid">
       <p className="font-bold text-lg mb-1">Question {index + 1}: {pair.question}</p>
       {pair.answer && (
         <div className="text-base mb-2 flex items-start">
           <span className="font-bold mr-2">Answer {index + 1}:</span>
           <div
-              className="text-foreground leading-relaxed prose-p:my-2 prose-headings:my-4 prose-headings:font-bold prose-headings:text-foreground"
+              className="text-foreground leading-relaxed prose"
               dangerouslySetInnerHTML={{ __html: processAnswer(pair.answer) }}
           />
         </div>
@@ -76,101 +75,8 @@ const NoteDisplay: React.FC<NoteDisplayProps> = ({ noteData, isLoading }) => {
   const notes = noteData?.notes;
   
   const handleDownload = () => {
-    if (!notes) return;
-
-    const pdf = new jsPDF({
-      orientation: 'portrait',
-      unit: 'pt',
-      format: 'a4'
-    });
-
-    const margin = 40;
-    const pageHeight = pdf.internal.pageSize.getHeight();
-    const contentWidth = pdf.internal.pageSize.getWidth() - margin * 2;
-    let y = margin;
-    const paraSpacing = 10;
-
-    const addText = (text: string, size: number, isBold = false, isLatex = false) => {
-      pdf.setFontSize(size);
-      pdf.setFont(undefined, isBold ? 'bold' : 'normal');
-
-      // Basic handling for special characters in LaTeX, more may be needed
-      const processedText = isLatex ? text.replace(/\\/g, '') : text;
-
-      const lines = pdf.splitTextToSize(processedText, contentWidth);
-      for (const line of lines) {
-        if (y + size > pageHeight - margin) {
-          pdf.addPage();
-          y = margin;
-        }
-        pdf.text(line, margin, y);
-        y += size * 1.2;
-      }
-    };
-    
-    const qaPairs: { question: string, answer: string }[] = [];
-    const qaBlocks = notes.split(/(?=^Q:)/m).filter(block => block.trim());
-
-    for (const block of qaBlocks) {
-      const qIndex = block.indexOf('Q:');
-      const aIndex = block.indexOf('A:');
-      
-      if (qIndex !== -1 && aIndex !== -1 && aIndex > qIndex) {
-        const question = block.substring(qIndex + 2, aIndex).trim();
-        const answer = block.substring(aIndex + 2).trim();
-        qaPairs.push({ question, answer });
-      }
-    }
-
-    for (let i = 0; i < qaPairs.length; i++) {
-      const pair = qaPairs[i];
-      if (y > margin) {
-        y += paraSpacing;
-      }
-      
-      if (y + 30 > pageHeight - margin) { // Check for question space
-          pdf.addPage();
-          y = margin;
-      }
-      
-      addText(`Question ${i + 1}: ${pair.question}`, 15, true);
-      y += paraSpacing / 2;
-
-      if (pair.answer) {
-        if (y + 30 > pageHeight - margin) { // Check for answer space
-          pdf.addPage();
-          y = margin;
-        }
-        addText(`Answer ${i + 1}:`, 15, true);
-        
-        const answerParts = pair.answer.split(/(\$\$[\s\S]*?\$\$|\\\([\s\S]*?\\\))/g);
-
-        for (const part of answerParts) {
-            if (part.startsWith('$$') && part.endsWith('$$')) {
-                const formula = part.slice(2, -2);
-                addText(formula, 13, false, true);
-            } else if (part.startsWith('\\(') && part.endsWith('\\)')) {
-                const formula = part.slice(2, -2);
-                addText(formula, 13, false, true);
-            } else {
-                const lines = part.split('\n');
-                for (const line of lines) {
-                    if (line.startsWith('### ')) {
-                        y += paraSpacing / 2;
-                        addText(line.substring(4), 15, true);
-                        y += paraSpacing / 2;
-                    } else if (line.trim()) {
-                        addText(line, 13, false);
-                    }
-                }
-            }
-        }
-      }
-    }
-
-    pdf.save('notes.pdf');
+    window.print();
   };
-
 
   return (
       <Card className="h-full w-full min-h-[calc(100vh-2rem)] shadow-lg border-2 border-primary/20 print-container">
@@ -190,7 +96,7 @@ const NoteDisplay: React.FC<NoteDisplayProps> = ({ noteData, isLoading }) => {
               </Button>
             </CardHeader>
             <CardContent>
-              <div className="prose prose-lg max-w-none text-foreground font-body">
+              <div id="notes-content" className="prose prose-lg max-w-none text-foreground font-body">
                 {renderContent(notes)}
               </div>
             </CardContent>

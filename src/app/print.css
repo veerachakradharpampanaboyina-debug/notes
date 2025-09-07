@@ -19,6 +19,7 @@
 
   .prose {
     font-size: 13pt !important;
+    color: black !important;
   }
 
   .prose h3 {
@@ -36,37 +37,14 @@
   }
 
   .katex-display {
-    font-size: 15pt !important;
+    font-size: 1.2em !important;
   }
   
   .katex {
-    font-size: 13pt !important;
+    font-size: 1.1em !important;
   }
 
   @page {
-    margin: 1in;
+    margin: 0.75in;
   }
-}
-
-body.print-styles-active .prose {
-  font-size: 13pt !important;
-  color: black !important;
-}
-
-body.print-styles-active .prose h3 {
-  font-size: 15pt !important;
-}
-
-body.print-styles-active .prose .font-bold, 
-body.print-styles-active p.font-bold, 
-body.print-styles-active span.font-bold {
-  font-size: 15pt !important;
-}
-
-body.print-styles-active .katex-display {
-  font-size: 15pt !important;
-}
-
-body.print-styles-active .katex {
-  font-size: 13pt !important;
 }
