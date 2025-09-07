@@ -1,9 +1,11 @@
 'use client';
 
-import React from 'react';
+import React, { useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { Download, LoaderCircle, Sparkles } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import jsPDF from 'jspdf';
+import html2canvas from 'html2canvas';
 
 interface NoteDisplayProps {
   noteData: { notes: string; } | null;
@@ -23,14 +25,13 @@ const renderContent = (text: string) => {
       const answer = block.substring(aIndex + 2).trim();
       qaPairs.push({ question, answer });
     } else if (qIndex !== -1) {
-      // Handle case where there might not be an answer, just to be safe
       const question = block.substring(qIndex + 2).trim();
       qaPairs.push({ question, answer: '' });
     }
   }
 
   return qaPairs.map((pair, index) => (
-    <div key={index} className="mb-6 break-after-page">
+    <div key={index} className="mb-6 break-inside-avoid">
       <p className="font-bold text-lg mb-1">Question {index + 1}: {pair.question}</p>
       {pair.answer && (
         <div className="text-base mb-2 flex items-start">
@@ -47,10 +48,38 @@ const renderContent = (text: string) => {
 
 const NoteDisplay: React.FC<NoteDisplayProps> = ({ noteData, isLoading }) => {
   const notes = noteData?.notes;
+  const notesContentRef = useRef<HTMLDivElement>(null);
   
-  const handlePrint = () => {
-    window.print();
+  const handleDownload = async () => {
+    const content = notesContentRef.current;
+    if (!content) return;
+
+    // Temporarily apply print styles for PDF generation
+    document.body.classList.add('print-styles-active');
+
+    const canvas = await html2canvas(content, {
+      scale: 2,
+      useCORS: true,
+      logging: true,
+      windowWidth: content.scrollWidth,
+      windowHeight: content.scrollHeight
+    });
+
+    // Remove print styles
+    document.body.classList.remove('print-styles-active');
+    
+    const imgData = canvas.toDataURL('image/png');
+    
+    const pdf = new jsPDF({
+      orientation: 'portrait',
+      unit: 'px',
+      format: [canvas.width, canvas.height]
+    });
+
+    pdf.addImage(imgData, 'PNG', 0, 0, canvas.width, canvas.height);
+    pdf.save('notes.pdf');
   };
+
 
   return (
       <Card className="h-full w-full min-h-[calc(100vh-2rem)] shadow-lg border-2 border-primary/20 print-container">
@@ -64,13 +93,13 @@ const NoteDisplay: React.FC<NoteDisplayProps> = ({ noteData, isLoading }) => {
           <>
             <CardHeader className="flex flex-row items-center justify-between print-hide">
               <CardTitle className="font-headline text-3xl text-primary-foreground/80">Your Generated Notes</CardTitle>
-              <Button onClick={handlePrint} variant="outline">
+              <Button onClick={handleDownload}>
                 <Download className="mr-2 h-4 w-4" />
                 Download PDF
               </Button>
             </CardHeader>
             <CardContent>
-              <div className="prose prose-lg max-w-none text-foreground font-body">
+              <div ref={notesContentRef} className="prose prose-lg max-w-none text-foreground font-body">
                 {renderContent(notes)}
               </div>
             </CardContent>

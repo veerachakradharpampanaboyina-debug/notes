@@ -43,3 +43,12 @@
     margin: 1in;
   }
 }
+
+body.print-styles-active .prose {
+  font-size: 12pt !important;
+  color: black !important;
+}
+
+body.print-styles-active .prose h3 {
+  font-size: 14pt !important;
+}
