@@ -84,16 +84,14 @@ const NoteDisplay: React.FC<NoteDisplayProps> = ({ noteData, isLoading }) => {
     const contentHeight = (contentWidth / imgWidth) * imgHeight;
     
     let heightLeft = contentHeight;
-    let position = 0;
+    let position = margin;
 
-    // Add the first page
-    pdf.addImage(imgData, 'PNG', margin, margin, contentWidth, contentHeight);
+    pdf.addImage(imgData, 'PNG', margin, position, contentWidth, contentHeight);
     heightLeft -= (pdfHeight - (margin * 2));
 
-    // Add subsequent pages if content overflows
     while (heightLeft > 0) {
-      position = heightLeft - contentHeight;
       pdf.addPage();
+      position = heightLeft - contentHeight + margin;
       pdf.addImage(imgData, 'PNG', margin, position, contentWidth, contentHeight);
       heightLeft -= (pdfHeight - (margin * 2));
     }
