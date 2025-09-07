@@ -6,6 +6,8 @@ import { Button } from '@/components/ui/button';
 import { Download, LoaderCircle, Sparkles } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import katex from 'katex';
+import jsPDF from 'jspdf';
+import html2canvas from 'html2canvas';
 
 interface NoteDisplayProps {
   noteData: { notes: string; } | null;
@@ -79,8 +81,40 @@ const NoteDisplay: React.FC<NoteDisplayProps> = ({ noteData, isLoading }) => {
   }, []);
   
   const handleDownload = () => {
-    window.print();
+    const input = document.getElementById('notes-content');
+    if (input) {
+      html2canvas(input, {
+        scale: 2, // Increase scale for better quality
+        useCORS: true,
+      }).then(canvas => {
+        const imgData = canvas.toDataURL('image/png');
+        const pdf = new jsPDF('p', 'mm', 'a4');
+        const pdfWidth = pdf.internal.pageSize.getWidth();
+        const pdfHeight = pdf.internal.pageSize.getHeight();
+        const canvasWidth = canvas.width;
+        const canvasHeight = canvas.height;
+        const ratio = canvasWidth / canvasHeight;
+        const width = pdfWidth;
+        const height = width / ratio;
+
+        let position = 0;
+        let heightLeft = canvasHeight;
+
+        pdf.addImage(imgData, 'PNG', 0, position, width, height);
+        heightLeft -= pdf.internal.pageSize.getHeight() * (canvasWidth/width) ;
+
+        while (heightLeft > 0) {
+          position = heightLeft - canvasHeight;
+          pdf.addPage();
+          pdf.addImage(imgData, 'PNG', 0, position, width, height);
+          heightLeft -= pdf.internal.pageSize.getHeight() * (canvasWidth/width) ;
+        }
+        
+        pdf.save('notes.pdf');
+      });
+    }
   };
+
 
   return (
       <Card className="h-full w-full min-h-[calc(100vh-2rem)] shadow-lg border-2 border-primary/20 print-container">
@@ -102,7 +136,7 @@ const NoteDisplay: React.FC<NoteDisplayProps> = ({ noteData, isLoading }) => {
               )}
             </CardHeader>
             <CardContent>
-              <div id="notes-content" className="prose prose-lg max-w-none text-foreground font-body">
+              <div id="notes-content" className="prose prose-lg max-w-none text-foreground font-body bg-card p-4">
                 {renderContent(noteData.notes)}
               </div>
             </CardContent>
