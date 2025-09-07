@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { generateNotesFromQuestionAction } from '@/app/actions';
-import { LoaderCircle } from 'lucide-react';
+import { Download, LoaderCircle } from 'lucide-react';
 import { Logo } from './icons';
 
 interface NoteGeneratorProps {
@@ -25,7 +25,7 @@ function SubmitButton({ children }: { children: React.ReactNode }) {
   );
 }
 
-const NoteGenerator: React.FC<NoteGeneratorProps> = ({ setNoteData, setIsLoading, setError }) => {
+const NoteGenerator: React.FC<NoteGeneratorProps> = ({ setNoteData, setIsLoading, setError, hasNotes }) => {
   const [isPending, startTransition] = useTransition();
   const [questionState, questionAction] = useActionState(generateNotesFromQuestionAction, { error: undefined, data: undefined });
   const questionFormRef = React.useRef<HTMLFormElement>(null);
@@ -49,6 +49,10 @@ const NoteGenerator: React.FC<NoteGeneratorProps> = ({ setNoteData, setIsLoading
   const handleQuestionSubmit = (formData: FormData) => {
     setNoteData(null);
     startTransition(() => questionAction(formData));
+  };
+  
+  const handlePrint = () => {
+    window.print();
   };
 
   return (
@@ -77,6 +81,12 @@ const NoteGenerator: React.FC<NoteGeneratorProps> = ({ setNoteData, setIsLoading
               {questionState?.error && <p className="text-sm text-destructive">{questionState.error}</p>}
               <div className="flex flex-col space-y-2">
                 <SubmitButton>Generate Notes</SubmitButton>
+                {hasNotes && (
+                  <Button onClick={handlePrint} variant="outline">
+                    <Download className="mr-2 h-4 w-4" />
+                    Download PDF
+                  </Button>
+                )}
               </div>
             </form>
           </CardContent>

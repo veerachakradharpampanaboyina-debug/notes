@@ -1,8 +1,7 @@
 'use client';
 
 import React from 'react';
-import { Button } from '@/components/ui/button';
-import { Download, LoaderCircle, Sparkles } from 'lucide-react';
+import { LoaderCircle, Sparkles } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 interface NoteDisplayProps {
@@ -15,19 +14,13 @@ const renderContent = (text: string) => {
   const qaBlocks = text.split(/(?=^Q:)/m).filter(block => block.trim());
 
   for (const block of qaBlocks) {
-    const answerIndex = block.indexOf('\nA:');
-    if (answerIndex !== -1) {
-      const question = block.substring(2, answerIndex).trim();
-      const answer = block.substring(answerIndex + 3).trim();
+    const qIndex = block.indexOf('Q:');
+    const aIndex = block.indexOf('A:');
+    
+    if (qIndex !== -1 && aIndex !== -1 && aIndex > qIndex) {
+      const question = block.substring(qIndex + 2, aIndex).trim();
+      const answer = block.substring(aIndex + 2).trim();
       qaPairs.push({ question, answer });
-    } else {
-      const qIndex = block.indexOf('Q:');
-      const aIndex = block.indexOf('A:');
-      if (qIndex !== -1 && aIndex !== -1) {
-        const question = block.substring(qIndex + 2, aIndex).trim();
-        const answer = block.substring(aIndex + 2).trim();
-        qaPairs.push({ question, answer });
-      }
     }
   }
 
@@ -47,10 +40,6 @@ const renderContent = (text: string) => {
 
 const NoteDisplay: React.FC<NoteDisplayProps> = ({ noteData, isLoading }) => {
   const notes = noteData?.notes;
-
-  const handlePrint = () => {
-    window.print();
-  };
   
   return (
       <Card className="h-full w-full min-h-[calc(100vh-2rem)] shadow-lg border-2 border-primary/20 print-container">
@@ -64,10 +53,6 @@ const NoteDisplay: React.FC<NoteDisplayProps> = ({ noteData, isLoading }) => {
           <>
             <CardHeader className="flex flex-row items-center justify-between print-hide">
               <CardTitle className="font-headline text-3xl text-primary-foreground/80">Your Generated Notes</CardTitle>
-              <Button onClick={handlePrint} variant="outline">
-                <Download className="mr-2 h-4 w-4" />
-                Download PDF
-              </Button>
             </CardHeader>
             <CardContent>
               <div className="prose prose-lg max-w-none text-foreground font-body">
