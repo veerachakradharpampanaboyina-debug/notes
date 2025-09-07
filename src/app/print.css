@@ -27,7 +27,7 @@
     margin-bottom: 0.5em !important;
   }
   
-  .prose p {
+  .prose p, .prose div {
     line-height: 1.5 !important;
   }
   
@@ -37,6 +37,14 @@
   
   span.font-bold {
      font-size: 8pt !important;
+  }
+
+  .katex-display {
+    font-size: 10pt !important;
+  }
+  
+  .katex {
+    font-size: 8pt !important;
   }
 
   @page {
@@ -51,4 +59,12 @@ body.print-styles-active .prose {
 
 body.print-styles-active .prose h3 {
   font-size: 10pt !important;
+}
+
+body.print-styles-active .katex-display {
+  font-size: 10pt !important;
+}
+
+body.print-styles-active .katex {
+  font-size: 8pt !important;
 }

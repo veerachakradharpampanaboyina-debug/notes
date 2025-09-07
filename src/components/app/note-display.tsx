@@ -1,11 +1,12 @@
 'use client';
 
-import React, { useRef } from 'react';
+import React, { useRef, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Download, LoaderCircle, Sparkles } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import jsPDF from 'jspdf';
 import html2canvas from 'html2canvas';
+import katex from 'katex';
 
 interface NoteDisplayProps {
   noteData: { notes: string; } | null;
@@ -29,6 +30,32 @@ const renderContent = (text: string) => {
       qaPairs.push({ question, answer: '' });
     }
   }
+  
+  const processAnswer = (answer: string) => {
+    let processedAnswer = answer.replace(/### (.*)/g, '<h3 class="text-md font-bold my-2">$1</h3>').replace(/\n/g, '<br />');
+
+    // Process block-level LaTeX
+    processedAnswer = processedAnswer.replace(/\$\$([\s\S]*?)\$\$/g, (match, formula) => {
+      try {
+        return katex.renderToString(formula, { displayMode: true, throwOnError: false });
+      } catch (e) {
+        console.error('KaTeX rendering error (block):', e);
+        return match;
+      }
+    });
+
+    // Process inline LaTeX
+    processedAnswer = processedAnswer.replace(/\\\(([\s\S]*?)\\\)/g, (match, formula) => {
+      try {
+        return katex.renderToString(formula, { displayMode: false, throwOnError: false });
+      } catch (e) {
+        console.error('KaTeX rendering error (inline):', e);
+        return match;
+      }
+    });
+    
+    return processedAnswer;
+  };
 
   return qaPairs.map((pair, index) => (
     <div key={index} className="mb-6 break-inside-avoid">
@@ -38,7 +65,7 @@ const renderContent = (text: string) => {
           <span className="font-bold mr-2">Answer {index + 1}:</span>
           <div
               className="text-foreground leading-relaxed prose-p:my-2 prose-headings:my-4 prose-headings:font-bold prose-headings:text-foreground"
-              dangerouslySetInnerHTML={{ __html: pair.answer.replace(/### (.*)/g, '<h3 class="text-md font-bold my-2">$1</h3>').replace(/\n/g, '<br />') }}
+              dangerouslySetInnerHTML={{ __html: processAnswer(pair.answer) }}
           />
         </div>
       )}
@@ -63,13 +90,10 @@ const NoteDisplay: React.FC<NoteDisplayProps> = ({ noteData, isLoading }) => {
       windowWidth: content.scrollWidth,
       windowHeight: content.scrollHeight,
     });
-
+    
     document.body.classList.remove('print-styles-active');
     
     const imgData = canvas.toDataURL('image/png');
-    const imgWidth = canvas.width;
-    const imgHeight = canvas.height;
-    
     const pdf = new jsPDF({
       orientation: 'portrait',
       unit: 'px',
@@ -80,20 +104,23 @@ const NoteDisplay: React.FC<NoteDisplayProps> = ({ noteData, isLoading }) => {
     const pdfHeight = pdf.internal.pageSize.getHeight();
     const margin = 40;
 
+    const imgWidth = canvas.width;
+    const imgHeight = canvas.height;
+    
     const contentWidth = pdfWidth - (margin * 2);
     const contentHeight = (contentWidth / imgWidth) * imgHeight;
     
     let heightLeft = contentHeight;
     let position = margin;
-
+    
     pdf.addImage(imgData, 'PNG', margin, position, contentWidth, contentHeight);
-    heightLeft -= (pdfHeight - (margin * 2));
+    heightLeft -= (pdfHeight - 2 * margin);
 
     while (heightLeft > 0) {
+      position = heightLeft - contentHeight;
       pdf.addPage();
-      position = heightLeft - contentHeight + margin;
       pdf.addImage(imgData, 'PNG', margin, position, contentWidth, contentHeight);
-      heightLeft -= (pdfHeight - (margin * 2));
+      heightLeft -= (pdfHeight - 2 * margin);
     }
     
     pdf.save('notes.pdf');
