@@ -18,11 +18,11 @@
   }
 
   .prose {
-    font-size: 10pt !important;
+    font-size: 16pt !important;
   }
 
   .prose h3 {
-    font-size: 12pt !important;
+    font-size: 18pt !important;
     margin-top: 1.5em !important;
     margin-bottom: 0.5em !important;
   }
@@ -32,11 +32,11 @@
   }
   
   p.font-bold {
-    font-size: 12pt !important;
+    font-size: 18pt !important;
   }
   
   span.font-bold {
-     font-size: 10pt !important;
+     font-size: 16pt !important;
   }
 
   @page {
@@ -45,10 +45,10 @@
 }
 
 body.print-styles-active .prose {
-  font-size: 10pt !important;
+  font-size: 16pt !important;
   color: black !important;
 }
 
 body.print-styles-active .prose h3 {
-  font-size: 12pt !important;
+  font-size: 18pt !important;
 }
