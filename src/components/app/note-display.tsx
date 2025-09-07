@@ -5,7 +5,6 @@ import { Button } from '@/components/ui/button';
 import { Download, LoaderCircle, Sparkles } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import jsPDF from 'jspdf';
-import html2canvas from 'html2canvas';
 import katex from 'katex';
 
 interface NoteDisplayProps {
@@ -78,51 +77,76 @@ const NoteDisplay: React.FC<NoteDisplayProps> = ({ noteData, isLoading }) => {
   const notesContentRef = useRef<HTMLDivElement>(null);
   
   const handleDownload = async () => {
-    const content = notesContentRef.current;
-    if (!content) return;
-  
+    if (!notes) return;
+
     const pdf = new jsPDF({
       orientation: 'portrait',
       unit: 'pt',
       format: 'a4'
     });
-  
-    const pdfWidth = pdf.internal.pageSize.getWidth();
-    const pdfHeight = pdf.internal.pageSize.getHeight();
+
     const margin = 40;
-    const contentWidth = pdfWidth - margin * 2;
-    let yPosition = margin;
-  
-    document.body.classList.add('print-styles-active');
-  
-    const qaBlocks = content.querySelectorAll('.qa-block');
-  
-    for (let i = 0; i < qaBlocks.length; i++) {
-      const block = qaBlocks[i] as HTMLElement;
-      
-      const canvas = await html2canvas(block, {
-        scale: 2,
-        useCORS: true,
-        logging: true,
-        width: block.offsetWidth,
-        windowWidth: block.scrollWidth,
-        windowHeight: block.scrollHeight,
-      });
-  
-      const imgData = canvas.toDataURL('image/png');
-      const imgProps = pdf.getImageProperties(imgData);
-      const imgHeight = (imgProps.height * contentWidth) / imgProps.width;
-  
-      if (yPosition + imgHeight > pdfHeight - margin) {
-        pdf.addPage();
-        yPosition = margin;
+    const pageHeight = pdf.internal.pageSize.getHeight();
+    const contentWidth = pdf.internal.pageSize.getWidth() - margin * 2;
+    let y = margin;
+    const lineHeight = 1.2;
+    const paraSpacing = 10;
+
+    const addText = (text: string, size: number, isBold = false) => {
+      pdf.setFontSize(size);
+      pdf.setFont(undefined, isBold ? 'bold' : 'normal');
+
+      const lines = pdf.splitTextToSize(text, contentWidth);
+
+      for (const line of lines) {
+        if (y + (size * lineHeight) > pageHeight - margin) {
+          pdf.addPage();
+          y = margin;
+        }
+        pdf.text(line, margin, y);
+        y += size * lineHeight;
       }
-  
-      pdf.addImage(imgData, 'PNG', margin, yPosition, contentWidth, imgHeight);
-      yPosition += imgHeight + 10; 
+    };
+
+    const qaPairs: { question: string, answer: string }[] = [];
+    const qaBlocks = notes.split(/(?=^Q:)/m).filter(block => block.trim());
+
+    for (const block of qaBlocks) {
+      const qIndex = block.indexOf('Q:');
+      const aIndex = block.indexOf('A:');
+      
+      if (qIndex !== -1 && aIndex !== -1 && aIndex > qIndex) {
+        const question = block.substring(qIndex + 2, aIndex).trim();
+        const answer = block.substring(aIndex + 2).trim();
+        qaPairs.push({ question, answer });
+      }
     }
-  
-    document.body.classList.remove('print-styles-active');
+
+    for (let i = 0; i < qaPairs.length; i++) {
+      const pair = qaPairs[i];
+
+      addText(`Question ${i + 1}: ${pair.question}`, 15, true);
+      y += paraSpacing / 2;
+
+      if (pair.answer) {
+        const answerParts = pair.answer.split(/(### .*)/g).filter(part => part.trim());
+        
+        addText(`Answer ${i + 1}:`, 15, true);
+
+        for(const part of answerParts) {
+            if (part.startsWith('### ')) {
+                y += paraSpacing / 2;
+                addText(part.substring(4), 15, true);
+                y += paraSpacing / 2;
+            } else {
+                const textWithoutLatex = part.replace(/\$\$[\s\S]*?\$\$/g, ' [FORMULA] ').replace(/\\\([\s\S]*?\\\)/g, '[F]');
+                addText(textWithoutLatex, 13, false);
+            }
+        }
+      }
+      y += paraSpacing;
+    }
+
     pdf.save('notes.pdf');
   };
 
