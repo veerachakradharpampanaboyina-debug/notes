@@ -67,7 +67,7 @@ const NoteGenerator: React.FC<NoteGeneratorProps> = ({ setNoteData, setIsLoading
             <CardTitle>Ask a Question</CardTitle>
             <CardDescription>Generate notes by asking a question on any topic.</CardDescription>
              <p className="text-sm text-muted-foreground pt-2">
-              <strong>Note:</strong> If you want an answer with side headings, please specify the number of headings you want in your question.
+              <strong>Note:</strong> If you want an answer with side headings, please specify that in your question (e.g., "with 5 side headings").
             </p>
           </CardHeader>
           <CardContent>

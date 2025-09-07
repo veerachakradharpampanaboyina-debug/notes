@@ -48,7 +48,7 @@ const prompt = ai.definePrompt({
 Format your response as a series of questions and answers that break down the key information in the image.
 Start each question with "Q:" and each answer with "A:". Separate each Q&A pair with a newline. Do not use any markdown symbols like *, **, #, or '''.
 
-Only if the user explicitly asks for "headings" or "subheadings" in their question, should you use them. For very long and detailed answers (more than 3-4 paragraphs), you must break down the answer into smaller sections using markdown sub-headings (e.g., "### Sub-heading"). Aim for a very large number of sub-headings for extremely detailed topics. Each sub-heading must be followed by a detailed explanation of at least 3 to 4 lines. Do not use sub-headings for short answers or if the user did not ask for them.
+IMPORTANT: Only if the user explicitly asks for "headings" or "subheadings" in their question, should you use them. For very long and detailed answers (more than 3-4 paragraphs), you must break down the answer into smaller sections using markdown sub-headings (e.g., "### Sub-heading"). Each sub-heading must be followed by a detailed explanation of at least 3 to 4 lines. If the user does not ask for headings, provide a normal paragraph-based answer.
 
 For example:
 Q: What is the main subject of the image?
