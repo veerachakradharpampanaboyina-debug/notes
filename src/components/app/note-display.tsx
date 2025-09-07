@@ -17,11 +17,19 @@ const renderContent = (text: string) => {
   const qaBlocks = text.split(/(?=^Q:)/m).filter(block => block.trim());
 
   for (const block of qaBlocks) {
-    const answerIndex = block.indexOf('A:');
+    const answerIndex = block.indexOf('\nA:');
     if (answerIndex !== -1) {
       const question = block.substring(2, answerIndex).trim();
-      const answer = block.substring(answerIndex + 2).trim();
+      const answer = block.substring(answerIndex + 3).trim();
       qaPairs.push({ question, answer });
+    } else {
+      const qIndex = block.indexOf('Q:');
+      const aIndex = block.indexOf('A:');
+      if (qIndex !== -1 && aIndex !== -1) {
+        const question = block.substring(qIndex + 2, aIndex).trim();
+        const answer = block.substring(aIndex + 2).trim();
+        qaPairs.push({ question, answer });
+      }
     }
   }
 
