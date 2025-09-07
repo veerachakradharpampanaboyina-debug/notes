@@ -1,0 +1,23 @@
+@media print {
+  body {
+    background-color: white !important;
+    color: black !important;
+    font-family: 'Times New Roman', Times, serif !important;
+  }
+  
+  .print-hide {
+    display: none !important;
+  }
+
+  .print-container {
+    width: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    box-shadow: none !important;
+    border: none !important;
+  }
+
+  @page {
+    margin: 1in;
+  }
+}
