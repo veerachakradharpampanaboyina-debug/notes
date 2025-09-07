@@ -24,6 +24,13 @@ const nextConfig: NextConfig = {
       },
     ],
   },
+  webpack: (config, { isServer }) => {
+    // See https://github.com/diegomura/react-pdf/issues/2350#issuecomment-1695368032
+    if (isServer) {
+      config.externals.push('canvas');
+    }
+    return config;
+  },
 };
 
 export default nextConfig;
