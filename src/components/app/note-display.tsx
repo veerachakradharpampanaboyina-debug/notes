@@ -39,12 +39,12 @@ const renderContent = (text: string) => {
 
   return qaPairs.map((pair, index) => (
     <div key={index} className="mb-6">
-      <p className="font-semibold text-lg mb-1 text-primary">Question {index + 1}: {pair.question}</p>
-      <div className="font-semibold text-lg mb-2 text-primary flex items-start">
-        <span className="text-muted-foreground mr-2">Answer {index + 1}:</span>
+      <p className="font-bold text-lg mb-1">Question {index + 1}: {pair.question}</p>
+      <div className="text-base mb-2 flex items-start">
+        <span className="font-bold mr-2">Answer {index + 1}:</span>
         <div
-            className="text-muted-foreground leading-relaxed prose-p:my-2 prose-headings:my-4 prose-headings:font-semibold prose-headings:text-foreground"
-            dangerouslySetInnerHTML={{ __html: pair.answer.replace(/### (.*)/g, '<h3 class="text-md font-medium">$1</h3>').replace(/\n/g, '<br />') }}
+            className="text-foreground leading-relaxed prose-p:my-2 prose-headings:my-4 prose-headings:font-bold prose-headings:text-foreground"
+            dangerouslySetInnerHTML={{ __html: pair.answer.replace(/### (.*)/g, '<h3 class="text-md font-bold my-2">$1</h3>').replace(/\n/g, '<br />') }}
         />
       </div>
     </div>

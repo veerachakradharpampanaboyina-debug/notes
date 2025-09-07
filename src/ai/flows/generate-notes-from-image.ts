@@ -26,7 +26,7 @@ const GenerateNotesFromImageOutputSchema = z.object({
   notes: z
     .string()
     .describe(
-      'The notes generated from the image in a structured Q&A format, like "Q: ...\\nA: ..." for each point. For long answers, use markdown headings (e.g., "### Sub-heading") to structure the text.'
+      'The notes generated from the image in a structured Q&A format, like "Q: ...\\nA: ..." for each point. For long answers, use markdown headings (e.g., "### Sub-heading") to structure the text. Do not use any other markdown symbols like *, **, or #.'
     ),
 });
 export type GenerateNotesFromImageOutput = z.infer<
@@ -46,7 +46,7 @@ const prompt = ai.definePrompt({
   prompt: `You are an expert note-taker. Your goal is to summarize the content of the following image in a structured and informative way.
 
 Format your response as a series of questions and answers that break down the key information in the image.
-Start each question with "Q:" and each answer with "A:". Separate each Q&A pair with a newline.
+Start each question with "Q:" and each answer with "A:". Separate each Q&A pair with a newline. Do not use any markdown symbols like *, **, #, or '''.
 
 For very long and detailed answers (more than 3-4 paragraphs), you must break down the answer into smaller sections using markdown sub-headings (e.g., "### Sub-heading"). Aim for 10 to 14 sub-headings for extremely detailed topics. Do not use sub-headings for short answers.
 
