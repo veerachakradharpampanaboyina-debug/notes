@@ -6,66 +6,11 @@ import { Button } from '@/components/ui/button';
 import { Download, LoaderCircle, Sparkles } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import katex from 'katex';
-import {
-  Document,
-  Page,
-  Text,
-  View,
-  StyleSheet,
-  Font,
-  pdf,
-} from '@react-pdf/renderer';
 
 interface NoteDisplayProps {
   noteData: { notes: string; } | null;
   isLoading: boolean;
 }
-
-Font.register({
-  family: 'Literata',
-  fonts: [
-    { src: 'https://fonts.gstatic.com/s/literata/v36/o-0bIpBw7s3Cs_te4rL8_8I.ttf' }, // regular
-    { src: 'https://fonts.gstatic.com/s/literata/v36/o-0dIpBw7s3Cs_te4rL_y-3-2g.ttf', fontWeight: 'bold' }, // bold
-  ]
-});
-
-const pdfStyles = StyleSheet.create({
-  page: {
-    padding: '0.75in',
-    fontFamily: 'Literata',
-    fontSize: 13,
-    color: 'black',
-  },
-  qaPair: {
-    marginBottom: 12,
-  },
-  question: {
-    fontSize: 15,
-    fontWeight: 'bold',
-    marginBottom: 6,
-  },
-  answerContainer: {
-    display: 'flex',
-    flexDirection: 'row',
-  },
-  answerLabel: {
-    fontWeight: 'bold',
-    marginRight: 4,
-  },
-  answerText: {
-    flex: 1,
-    lineHeight: 1.5
-  },
-  subheading: {
-    fontSize: 15,
-    fontWeight: 'bold',
-    marginTop: 10,
-    marginBottom: 4,
-  },
-  paragraph: {
-    marginBottom: 6,
-  }
-});
 
 const renderContent = (text: string) => {
   const qaPairs: { question: string, answer: string }[] = [];
@@ -125,89 +70,16 @@ const renderContent = (text: string) => {
   ));
 };
 
-const NotePDF = ({ notes }: { notes: string }) => {
-  const qaPairs: { question: string, answer: string }[] = [];
-  if (!notes) {
-    return (
-      <Document>
-        <Page size="A4" style={pdfStyles.page}>
-          <Text>No content available to generate PDF.</Text>
-        </Page>
-      </Document>
-    );
-  }
-
-  const qaBlocks = notes.split(/(?=^Q:)/m).filter(block => block.trim());
-
-  for (const block of qaBlocks) {
-      const qIndex = block.indexOf('Q:');
-      const aIndex = block.indexOf('A:');
-      if (qIndex !== -1 && aIndex !== -1 && aIndex > qIndex) {
-          const question = `Question: ${block.substring(qIndex + 2, aIndex).trim()}`;
-          const answer = block.substring(aIndex + 2).trim();
-          qaPairs.push({ question, answer });
-      }
-  }
-
-  return (
-    <Document title="Notes">
-      <Page size="A4" style={pdfStyles.page}>
-        {qaPairs.map((pair, index) => (
-          <View key={index} style={pdfStyles.qaPair} wrap>
-            <Text style={pdfStyles.question}>{pair.question}</Text>
-            <View style={pdfStyles.answerContainer}>
-              <Text style={pdfStyles.answerLabel}>Answer:</Text>
-              <View style={pdfStyles.answerText}>
-                {pair.answer.split('\n').map((para, pIndex) => {
-                   if(para.startsWith("###")) {
-                       const subheading = para.replace("###", "").trim();
-                       return <Text key={pIndex} style={pdfStyles.subheading}>{subheading}</Text>;
-                   }
-                   const cleanedPara = para.replace(/\$\$|\\\(/g, '').replace(/\\\)/g, '');
-                   return <Text key={pIndex} style={pdfStyles.paragraph}>{cleanedPara}</Text>
-                })}
-              </View>
-            </View>
-          </View>
-        ))}
-      </Page>
-    </Document>
-  );
-};
-
 
 const NoteDisplay: React.FC<NoteDisplayProps> = ({ noteData, isLoading }) => {
   const [isClient, setIsClient] = useState(false);
-  const [isDownloading, setIsDownloading] = useState(false);
 
   useEffect(() => {
     setIsClient(true);
   }, []);
   
-  const handleDownload = async () => {
-    if (!noteData || !noteData.notes) return;
-    
-    setIsDownloading(true);
-    try {
-      const doc = <NotePDF notes={noteData.notes} />;
-      const asPdf = pdf([]); // Create an empty PDF instance
-      asPdf.updateContainer(doc); // Update the instance with your document
-      const blob = await asPdf.toBlob();
-      
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'notes.pdf';
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-
-    } catch (error) {
-      console.error("Failed to generate PDF", error);
-    } finally {
-      setIsDownloading(false);
-    }
+  const handleDownload = () => {
+    window.print();
   };
 
   return (
@@ -223,12 +95,8 @@ const NoteDisplay: React.FC<NoteDisplayProps> = ({ noteData, isLoading }) => {
             <CardHeader className="flex flex-row items-center justify-between print-hide">
               <CardTitle className="font-headline text-3xl text-primary-foreground/80">Your Generated Notes</CardTitle>
               {isClient && (
-                <Button onClick={handleDownload} disabled={isDownloading}>
-                  {isDownloading ? (
-                    <LoaderCircle className="mr-2 h-4 w-4 animate-spin" />
-                  ) : (
-                    <Download className="mr-2 h-4 w-4" />
-                  )}
+                <Button onClick={handleDownload}>
+                  <Download className="mr-2 h-4 w-4" />
                   Download PDF
                 </Button>
               )}

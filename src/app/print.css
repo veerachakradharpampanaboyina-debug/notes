@@ -3,6 +3,8 @@
     background-color: white !important;
     color: black !important;
     font-family: 'Literata', 'Times New Roman', serif !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
   
   .print-hide {
@@ -18,26 +20,26 @@
   }
 
   .prose {
-    font-size: 13pt !important;
+    font-size: 12pt !important;
     color: black !important;
   }
 
   .prose h3 {
-    font-size: 15pt !important;
-    margin-top: 1.5em !important;
-    margin-bottom: 0.5em !important;
+    font-size: 14pt !important;
+    margin-top: 1.2em !important;
+    margin-bottom: 0.4em !important;
   }
   
   .prose p, .prose div {
-    line-height: 1.5 !important;
+    line-height: 1.4 !important;
   }
   
   p.font-bold {
-    font-size: 15pt !important;
+    font-size: 14pt !important;
   }
   
   .font-bold {
-    font-size: 15pt !important;
+    font-size: 14pt !important;
   }
 
   .katex-display > .katex {
@@ -49,6 +51,6 @@
   }
 
   @page {
-    margin: 0.75in;
+    margin: 0.5in;
   }
 }
