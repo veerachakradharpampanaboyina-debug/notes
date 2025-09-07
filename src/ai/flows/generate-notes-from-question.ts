@@ -39,29 +39,19 @@ const prompt = ai.definePrompt({
   name: 'generateNotesFromQuestionPrompt',
   input: {schema: GenerateNotesFromQuestionInputSchema},
   output: {schema: GenerateNotesFromQuestionOutputSchema},
-  prompt: `You are an expert note taker and educator. Your goal is to provide a comprehensive, clear, and simple-to-understand answer to the user's question. The tone should be educational, making it easy for a student to grasp the concepts and use the notes for exam preparation to get full marks. Generate a response that could fill up to 25 pages when printed.
-  
-Format your response as a series of questions and answers that break down the main topic.
-Start each question with "Q:" and each answer with "A:". Separate each Q&A pair with a newline. Do not use any markdown symbols like *, **, #, or '''.
+  prompt: `You are an expert note taker and educator. Your goal is to provide a comprehensive, clear, and simple-to-understand answer to the user's question. The tone should be educational, making it easy for a student to grasp the concepts and use the notes for exam preparation to get full marks.
+
+Your entire response should be a single question-and-answer pair. The question should be the user's question, and the answer should be your comprehensive response.
+
+Format the response as follows:
+Q: [The user's original question]
+A: [Your detailed answer]
+
+Do not generate any other questions or answers. Focus only on the user's provided question. Do not use any markdown symbols like *, **, #, or '''.
 
 For mathematical questions, provide a step-by-step solution. The answer should focus on the mathematical steps and formulas, as if you are writing a solution on a notepad. Avoid adding extra conversational text or lengthy explanations that are not part of the core mathematical derivation. The output for mathematical questions should be in a human-written, notes-style format. For formulas, use LaTeX, with inline formulas wrapped in \\(...\\) and block formulas in $$...$$.
 
 IMPORTANT: Only if the user explicitly asks for "headings" or "subheadings" in their question, should you use them. For very long and detailed answers (more than 3-4 paragraphs), you must break down the answer into smaller sections using markdown sub-headings (e.g., "### Sub-heading"). Each sub-heading must be followed by a detailed explanation of at least 3 to 4 lines. If the user does not ask for headings, provide a normal paragraph-based answer.
-
-For example:
-Q: What is the main point?
-A: This is the answer to the main point.
-
-Q: Can you explain the theory of relativity?
-A: This is a normal paragraph answer without subheadings.
-
-Q: Can you explain the theory of relativity with subheadings?
-A: 
-### Special Relativity
-This part of the theory deals with the relationship between space and time for objects moving at constant speeds. One of the key postulates is that the laws of physics are the same for all non-accelerating observers. This leads to interesting consequences like time dilation and length contraction.
-
-### General Relativity
-This part of the theory is Einstein's theory of gravitation. It describes gravity not as a force, but as a curvature of spacetime caused by mass and energy. This curvature dictates how objects move, and it has been confirmed by numerous observations, including the bending of starlight by the sun.
 
 User's question: {{{question}}}`,
 });
