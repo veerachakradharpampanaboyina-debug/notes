@@ -5,8 +5,6 @@ import { Button } from '@/components/ui/button';
 import { Download, LoaderCircle, Sparkles } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import katex from 'katex';
-import jsPDF from 'jspdf';
-import html2canvas from 'html2canvas';
 
 interface NoteDisplayProps {
   noteData: { notes: string; } | null;
@@ -76,86 +74,8 @@ const renderContent = (text: string) => {
 const NoteDisplay: React.FC<NoteDisplayProps> = ({ noteData, isLoading }) => {
   const notes = noteData?.notes;
   
-  const handleDownload = async () => {
-    const content = document.getElementById('notes-content');
-    if (!content) return;
-
-    const pdf = new jsPDF('p', 'pt', 'a4');
-    const pdfWidth = pdf.internal.pageSize.getWidth();
-    const pdfHeight = pdf.internal.pageSize.getHeight();
-    const margin = 40;
-    const contentWidth = pdfWidth - margin * 2;
-    const contentHeight = pdfHeight - margin * 2;
-
-    const originalBackgroundColor = content.style.backgroundColor;
-    content.style.backgroundColor = 'white';
-
-    const qaBlocks = content.querySelectorAll<HTMLDivElement>('.mb-6.break-inside-avoid');
-    let y = margin;
-
-    for (let i = 0; i < qaBlocks.length; i++) {
-        const block = qaBlocks[i];
-        const canvas = await html2canvas(block, {
-            scale: 2,
-            useCORS: true,
-            backgroundColor: 'white',
-            onclone: (document) => {
-                // When cloning the document for rendering, re-apply KaTeX styles.
-                const katexStyles = document.head.querySelectorAll('link[href*="katex.min.css"]');
-                if (katexStyles.length === 0) {
-                    const link = document.createElement('link');
-                    link.rel = 'stylesheet';
-                    link.href = 'https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css';
-                    document.head.appendChild(link);
-                }
-            }
-        });
-
-        const imgData = canvas.toDataURL('image/png');
-        const imgWidth = canvas.width;
-        const imgHeight = canvas.height;
-        const ratio = imgWidth / contentWidth;
-        const scaledHeight = imgHeight / ratio;
-
-        if (y + scaledHeight > contentHeight && y > margin) {
-            pdf.addPage();
-            y = margin;
-        }
-
-        let imageY = 0;
-        let remainingHeight = scaledHeight;
-
-        while (remainingHeight > 0) {
-            const pageRemainingHeight = contentHeight - y;
-            const sliceHeight = Math.min(remainingHeight, pageRemainingHeight);
-            
-            const srcY = imageY * ratio;
-            const srcHeight = sliceHeight * ratio;
-
-            const tempCanvas = document.createElement('canvas');
-            tempCanvas.width = imgWidth;
-            tempCanvas.height = srcHeight;
-            const tempCtx = tempCanvas.getContext('2d');
-            if (tempCtx) {
-              tempCtx.drawImage(canvas, 0, srcY, imgWidth, srcHeight, 0, 0, imgWidth, srcHeight);
-              const sliceImgData = tempCanvas.toDataURL('image/png');
-              pdf.addImage(sliceImgData, 'PNG', margin, y, contentWidth, sliceHeight);
-            }
-
-            remainingHeight -= sliceHeight;
-            imageY += sliceHeight;
-            y += sliceHeight;
-
-            if (remainingHeight > 0) {
-                pdf.addPage();
-                y = margin;
-            }
-        }
-        y += 10; // Add a small gap between blocks
-    }
-
-    content.style.backgroundColor = originalBackgroundColor;
-    pdf.save('notes.pdf');
+  const handleDownload = () => {
+    window.print();
   };
 
   return (
@@ -186,7 +106,7 @@ const NoteDisplay: React.FC<NoteDisplayProps> = ({ noteData, isLoading }) => {
              <Sparkles className="w-20 h-20 text-primary mb-6" />
             <h1 className="text-4xl font-headline font-bold text-primary-foreground/90">Welcome to A.Uma Maheswari Notes AI</h1>
             <p className="mt-4 text-lg text-muted-foreground max-w-2xl">
-              Unlock knowledge instantly. Generate comprehensive notes from your questions. Get started by using the panel on the left.
+              Unlock knowledge instantly. Generate comprehensive notes from your questions or images. Get started by using the panel on the left.
             </p>
           </div>
         )}

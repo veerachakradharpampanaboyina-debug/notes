@@ -8,6 +8,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { generateNotesFromQuestionAction } from '@/app/actions';
 import { LoaderCircle } from 'lucide-react';
 import { Logo } from './icons';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Input } from '@/components/ui/input';
 
 interface NoteGeneratorProps {
   setNoteData: (data: { notes: string } | null) => void;
@@ -58,29 +60,51 @@ const NoteGenerator: React.FC<NoteGeneratorProps> = ({ setNoteData, setIsLoading
           <h2 className="text-lg font-headline font-semibold text-foreground">Notes AI</h2>
         </div>
       
-        <Card className="border-0 shadow-none bg-transparent">
-          <CardHeader>
-            <CardTitle>Ask a Question</CardTitle>
-            <CardDescription>Generate notes by asking a question on any topic.</CardDescription>
-             <p className="text-sm text-muted-foreground pt-2">
-              <strong>Note:</strong> If you want an answer with side headings, please specify that in your question (e.g., "with 5 side headings").
-            </p>
-          </CardHeader>
-          <CardContent>
-            <form ref={questionFormRef} action={handleQuestionSubmit} className="space-y-4">
-              <Textarea
-                name="question"
-                placeholder="e.g., Explain the theory of relativity in simple terms with 5 side headings."
-                className="min-h-[200px]"
-                required
-              />
-              {questionState?.error && <p className="text-sm text-destructive">{questionState.error}</p>}
-              <div className="flex flex-col space-y-2">
-                <SubmitButton>Generate Notes</SubmitButton>
-              </div>
-            </form>
-          </CardContent>
-        </Card>
+        <Tabs defaultValue="question" className="w-full flex-1">
+          <TabsList className="grid w-full grid-cols-2">
+            <TabsTrigger value="question">Question</TabsTrigger>
+            <TabsTrigger value="image">Image</TabsTrigger>
+          </TabsList>
+          <TabsContent value="question">
+            <Card className="border-0 shadow-none bg-transparent">
+              <CardHeader>
+                <CardTitle>Ask a Question</CardTitle>
+                <CardDescription>Generate notes by asking a question on any topic.</CardDescription>
+                <p className="text-sm text-muted-foreground pt-2">
+                  <strong>Note:</strong> If you want an answer with side headings, please specify that in your question (e.g., "with 5 side headings").
+                </p>
+              </CardHeader>
+              <CardContent>
+                <form ref={questionFormRef} action={handleQuestionSubmit} className="space-y-4">
+                  <Textarea
+                    name="question"
+                    placeholder="e.g., Explain the theory of relativity in simple terms with 5 side headings."
+                    className="min-h-[200px]"
+                    required
+                  />
+                  {questionState?.error && <p className="text-sm text-destructive">{questionState.error}</p>}
+                  <div className="flex flex-col space-y-2">
+                    <SubmitButton>Generate Notes</SubmitButton>
+                  </div>
+                </form>
+              </CardContent>
+            </Card>
+          </TabsContent>
+          <TabsContent value="image">
+            <Card className="border-0 shadow-none bg-transparent">
+              <CardHeader>
+                <CardTitle>Upload an Image</CardTitle>
+                <CardDescription>Generate notes from an image of a document or whiteboard.</CardDescription>
+              </CardHeader>
+              <CardContent>
+                 <div className="space-y-4">
+                  <Input type="file" accept="image/*" />
+                  <Button className="w-full">Generate from Image</Button>
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+        </Tabs>
 
         <div className='p-2 mt-auto'>
             <p className='text-xs text-muted-foreground text-center'>&copy; A.Uma Maheswari Notes AI</p>

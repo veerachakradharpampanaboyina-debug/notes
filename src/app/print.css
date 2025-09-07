@@ -32,12 +32,16 @@
     line-height: 1.5 !important;
   }
   
-  .prose .font-bold, p.font-bold, span.font-bold {
+  p.font-bold {
+    font-size: 15pt !important;
+  }
+  
+  .font-bold {
     font-size: 15pt !important;
   }
 
-  .katex-display {
-    font-size: 1.2em !important;
+  .katex-display > .katex {
+    font-size: 1.1em !important;
   }
   
   .katex {
