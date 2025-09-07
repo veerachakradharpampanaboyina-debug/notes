@@ -89,25 +89,23 @@ const NoteDisplay: React.FC<NoteDisplayProps> = ({ noteData, isLoading }) => {
     const pageHeight = pdf.internal.pageSize.getHeight();
     const contentWidth = pdf.internal.pageSize.getWidth() - margin * 2;
     let y = margin;
-    const lineHeight = 1.2;
+    const lineHeight = 1.4;
     const paraSpacing = 10;
 
     const addText = (text: string, size: number, isBold = false) => {
       pdf.setFontSize(size);
       pdf.setFont(undefined, isBold ? 'bold' : 'normal');
-
       const lines = pdf.splitTextToSize(text, contentWidth);
-
       for (const line of lines) {
         if (y + (size * lineHeight) > pageHeight - margin) {
           pdf.addPage();
           y = margin;
         }
         pdf.text(line, margin, y);
-        y += size * lineHeight;
+        y += size * 1.2;
       }
     };
-
+    
     const qaPairs: { question: string, answer: string }[] = [];
     const qaBlocks = notes.split(/(?=^Q:)/m).filter(block => block.trim());
 
@@ -124,27 +122,31 @@ const NoteDisplay: React.FC<NoteDisplayProps> = ({ noteData, isLoading }) => {
 
     for (let i = 0; i < qaPairs.length; i++) {
       const pair = qaPairs[i];
-
+      if (y > margin) {
+        y += paraSpacing;
+      }
+      
       addText(`Question ${i + 1}: ${pair.question}`, 15, true);
       y += paraSpacing / 2;
 
       if (pair.answer) {
-        const answerParts = pair.answer.split(/(### .*)/g).filter(part => part.trim());
-        
         addText(`Answer ${i + 1}:`, 15, true);
+        
+        const answerLines = pair.answer.split('\n');
 
-        for(const part of answerParts) {
-            if (part.startsWith('### ')) {
-                y += paraSpacing / 2;
-                addText(part.substring(4), 15, true);
-                y += paraSpacing / 2;
-            } else {
-                const textWithoutLatex = part.replace(/\$\$[\s\S]*?\$\$/g, ' [FORMULA] ').replace(/\\\([\s\S]*?\\\)/g, '[F]');
-                addText(textWithoutLatex, 13, false);
-            }
+        for (const line of answerLines) {
+          if (line.startsWith('### ')) {
+            y += paraSpacing / 2;
+            addText(line.substring(4), 15, true);
+            y += paraSpacing / 2;
+          } else {
+            const textWithFormulas = line
+              .replace(/\$\$([\s\S]*?)\$\$/g, ' $1 ')
+              .replace(/\\\(([\s\S]*?)\\\)/g, ' $1 ');
+            addText(textWithFormulas, 13, false);
+          }
         }
       }
-      y += paraSpacing;
     }
 
     pdf.save('notes.pdf');
