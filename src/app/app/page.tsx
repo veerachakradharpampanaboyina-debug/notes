@@ -4,9 +4,10 @@ import { useState } from 'react';
 import NoteGenerator from '@/components/app/note-generator';
 import NoteDisplay from '@/components/app/note-display';
 import { useToast } from '@/hooks/use-toast';
+import { GenerateNotesFromQuestionOutput } from '@/ai/flows/generate-notes-from-question';
 
 export default function AppPage() {
-  const [notes, setNotes] = useState<string | null>(null);
+  const [noteData, setNoteData] = useState<GenerateNotesFromQuestionOutput | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const { toast } = useToast();
 
@@ -24,13 +25,13 @@ export default function AppPage() {
     <div className="grid md:grid-cols-[350px_1fr] min-h-screen">
       <div className="bg-muted/40 p-4 border-r">
         <NoteGenerator
-          setNotes={setNotes}
+          setNoteData={setNoteData}
           setIsLoading={setIsLoading}
           setError={handleSetError}
         />
       </div>
       <div className="p-4">
-        <NoteDisplay notes={notes} isLoading={isLoading} />
+        <NoteDisplay noteData={noteData} isLoading={isLoading} />
       </div>
     </div>
   );

@@ -7,7 +7,7 @@ import {
 } from '@/ai/flows/generate-notes-from-image';
 import {
   generateNotesFromQuestion,
-  GenerateNotesFromQuestionInput,
+  GenerateNotesFromQuestionOutput,
 } from '@/ai/flows/generate-notes-from-question';
 import { z } from 'zod';
 
@@ -32,7 +32,7 @@ export async function generateNotesFromQuestionAction(prevState: any, formData: 
 
   try {
     const result = await generateNotesFromQuestion({ question: validatedFields.data.question });
-    return { data: result.notes };
+    return { data: result };
   } catch (error) {
     console.error(error);
     return { error: 'An unexpected error occurred while generating notes. Please try again.' };
@@ -52,7 +52,7 @@ export async function generateNotesFromImageAction(prevState: any, formData: For
 
   try {
     const result = await generateNotesFromImage({ photoDataUri: validatedFields.data.photoDataUri });
-    return { data: result.notes };
+    return { data: { notes: result.notes } };
   } catch (error) {
     console.error(error);
     return { error: 'An unexpected error occurred while processing the image. Please try again.' };

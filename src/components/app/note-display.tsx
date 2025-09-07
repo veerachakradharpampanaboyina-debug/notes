@@ -4,9 +4,11 @@ import React from 'react';
 import { Button } from '@/components/ui/button';
 import { Download, LoaderCircle, Sparkles } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { GenerateNotesFromQuestionOutput } from '@/ai/flows/generate-notes-from-question';
+import Image from 'next/image';
 
 interface NoteDisplayProps {
-  notes: string | null;
+  noteData: GenerateNotesFromQuestionOutput | null;
   isLoading: boolean;
 }
 
@@ -50,10 +52,13 @@ const renderContent = (text: string) => {
 };
 
 
-const NoteDisplay: React.FC<NoteDisplayProps> = ({ notes, isLoading }) => {
+const NoteDisplay: React.FC<NoteDisplayProps> = ({ noteData, isLoading }) => {
   const handlePrint = () => {
     window.print();
   };
+
+  const notes = noteData?.notes;
+  const diagram = noteData?.diagram;
 
   return (
       <Card className="h-full w-full min-h-[calc(100vh-2rem)] shadow-lg border-2 border-primary/20 print-container">
@@ -76,6 +81,14 @@ const NoteDisplay: React.FC<NoteDisplayProps> = ({ notes, isLoading }) => {
               <div className="prose prose-lg max-w-none text-foreground font-body">
                 {renderContent(notes)}
               </div>
+              {diagram && (
+                <div className="mt-8">
+                  <h3 className="text-2xl font-bold mb-4 text-primary">Block Diagram</h3>
+                  <div className="relative aspect-video w-full overflow-hidden rounded-md border">
+                    <Image src={diagram} alt="Generated block diagram" layout="fill" objectFit="contain" />
+                  </div>
+                </div>
+              )}
             </CardContent>
           </>
         ) : (

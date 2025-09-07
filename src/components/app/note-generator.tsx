@@ -11,9 +11,10 @@ import { generateNotesFromQuestionAction, generateNotesFromImageAction } from '@
 import { FileQuestion, ImageUp, LoaderCircle } from 'lucide-react';
 import Image from 'next/image';
 import { Logo } from './icons';
+import { GenerateNotesFromQuestionOutput } from '@/ai/flows/generate-notes-from-question';
 
 interface NoteGeneratorProps {
-  setNotes: (notes: string | null) => void;
+  setNoteData: (data: GenerateNotesFromQuestionOutput | null) => void;
   setIsLoading: (isLoading: boolean) => void;
   setError: (error: string | null) => void;
 }
@@ -27,7 +28,7 @@ function SubmitButton({ children }: { children: React.ReactNode }) {
   );
 }
 
-const NoteGenerator: React.FC<NoteGeneratorProps> = ({ setNotes, setIsLoading, setError }) => {
+const NoteGenerator: React.FC<NoteGeneratorProps> = ({ setNoteData, setIsLoading, setError }) => {
   const [isPending, startTransition] = useTransition();
   const [questionState, questionAction] = useActionState(generateNotesFromQuestionAction, { error: undefined, data: undefined });
   const [imageState, imageAction] = useActionState(generateNotesFromImageAction, { error: undefined, data: undefined });
@@ -42,19 +43,19 @@ const NoteGenerator: React.FC<NoteGeneratorProps> = ({ setNotes, setIsLoading, s
 
   useEffect(() => {
     if (questionState?.data) {
-      setNotes(questionState.data);
+      setNoteData(questionState.data);
       setError(null);
       questionFormRef.current?.reset();
     }
     if (questionState?.error) {
       setError(questionState.error);
-      setNotes(null);
+      setNoteData(null);
     }
-  }, [questionState, setNotes, setError]);
+  }, [questionState, setNoteData, setError]);
 
   useEffect(() => {
     if (imageState?.data) {
-      setNotes(imageState.data);
+      setNoteData(imageState.data);
       setError(null);
       imageFormRef.current?.reset();
       setImagePreview(null);
@@ -62,9 +63,9 @@ const NoteGenerator: React.FC<NoteGeneratorProps> = ({ setNotes, setIsLoading, s
     }
     if (imageState?.error) {
       setError(imageState.error);
-      setNotes(null);
+      setNoteData(null);
     }
-  }, [imageState, setNotes, setError]);
+  }, [imageState, setNoteData, setError]);
 
   const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -80,12 +81,12 @@ const NoteGenerator: React.FC<NoteGeneratorProps> = ({ setNotes, setIsLoading, s
   };
 
   const handleQuestionSubmit = (formData: FormData) => {
-    setNotes(null);
+    setNoteData(null);
     startTransition(() => questionAction(formData));
   };
   
   const handleImageSubmit = (formData: FormData) => {
-    setNotes(null);
+    setNoteData(null);
     formData.append('photoDataUri', imageDataUri);
     startTransition(() => imageAction(formData));
   };
