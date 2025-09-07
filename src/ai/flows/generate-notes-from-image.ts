@@ -48,7 +48,7 @@ const prompt = ai.definePrompt({
 Format your response as a series of questions and answers that break down the key information in the image.
 Start each question with "Q:" and each answer with "A:". Separate each Q&A pair with a newline. Do not use any markdown symbols like *, **, #, or '''.
 
-For very long and detailed answers (more than 3-4 paragraphs), you must break down the answer into smaller sections using markdown sub-headings (e.g., "### Sub-heading"). Aim for 10 to 14 sub-headings for extremely detailed topics. Do not use sub-headings for short answers.
+For very long and detailed answers (more than 3-4 paragraphs), you must break down the answer into smaller sections using markdown sub-headings (e.g., "### Sub-heading"). Aim for 10 to 14 sub-headings for extremely detailed topics. Each sub-heading must be followed by a detailed explanation of at least 3 to 4 lines. Do not use sub-headings for short answers.
 
 For example:
 Q: What is the main subject of the image?
@@ -57,10 +57,10 @@ A: The main subject is a whiteboard with handwritten notes about photosynthesis.
 Q: Can you explain the process of photosynthesis based on the notes?
 A: 
 ### Light-Dependent Reactions
-This is the first stage of photosynthesis...
+This is the first stage of photosynthesis, where light energy is converted into chemical energy. This process takes place in the thylakoid membranes of chloroplasts and involves several key steps. It starts with the absorption of light by chlorophyll.
 
 ### Calvin Cycle (Light-Independent Reactions)
-This is the second stage...
+This is the second stage where the chemical energy from the light-dependent reactions is used to capture carbon dioxide and synthesize sugars. This cycle occurs in the stroma of the chloroplasts. It is a complex series of reactions that ultimately produces glucose.
 
 Image: {{media url=photoDataUri}}`,
 });
