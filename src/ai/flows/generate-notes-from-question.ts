@@ -39,7 +39,7 @@ const prompt = ai.definePrompt({
   name: 'generateNotesFromQuestionPrompt',
   input: {schema: GenerateNotesFromQuestionInputSchema},
   output: {schema: GenerateNotesFromQuestionOutputSchema},
-  prompt: `You are an expert note taker and educator. Your goal is to provide a comprehensive, clear, and simple-to-understand answer to the user's question. The tone should be educational, making it easy for a student to grasp the concepts and use the notes for exam preparation. Generate a response that could fill up to 25 pages when printed.
+  prompt: `You are an expert note taker and educator. Your goal is to provide a comprehensive, clear, and simple-to-understand answer to the user's question. The tone should be educational, making it easy for a student to grasp the concepts and use the notes for exam preparation to get full marks. Generate a response that could fill up to 25 pages when printed.
   
 Format your response as a series of questions and answers that break down the main topic.
 Start each question with "Q:" and each answer with "A:". Separate each Q&A pair with a newline. Do not use any markdown symbols like *, **, #, or '''.
