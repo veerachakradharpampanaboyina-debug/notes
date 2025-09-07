@@ -32,12 +32,10 @@ const renderContent = (text: string) => {
   }
   
   const processAnswer = (answer: string) => {
-    let processedAnswer = answer.replace(/### (.*)/g, '<h3 class="text-md font-bold my-2">$1</h3>');
-
     const formulaPlaceholders: { [key: string]: string } = {};
     let formulaIndex = 0;
-
-    processedAnswer = processedAnswer.replace(/\$\$([\s\S]*?)\$\$/g, (match, formula) => {
+    
+    let processedAnswer = answer.replace(/\$\$([\s\S]*?)\$\$/g, (match, formula) => {
       try {
         const placeholder = `__KATEX_BLOCK_${formulaIndex++}__`;
         formulaPlaceholders[placeholder] = katex.renderToString(formula, { displayMode: true, throwOnError: false });
@@ -84,21 +82,9 @@ const renderContent = (text: string) => {
   ));
 };
 
-const PrintButton = React.forwardRef<HTMLButtonElement, { onClick: () => void }>(({ onClick }, ref) => {
-    return (
-        <Button ref={ref} onClick={onClick}>
-            <Printer className="mr-2 h-4 w-4" />
-            Print / Save as PDF
-        </Button>
-    );
-});
-PrintButton.displayName = 'PrintButton';
-
-
 const NoteDisplay: React.FC<NoteDisplayProps> = ({ noteData, isLoading }) => {
   const [isClient, setIsClient] = useState(false);
   const printRef = useRef<HTMLDivElement>(null);
-  const printTriggerRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     setIsClient(true);
@@ -107,7 +93,6 @@ const NoteDisplay: React.FC<NoteDisplayProps> = ({ noteData, isLoading }) => {
   const handlePrint = useReactToPrint({
     content: () => printRef.current,
     documentTitle: 'notes',
-    trigger: () => printTriggerRef.current,
   });
   
   return (
