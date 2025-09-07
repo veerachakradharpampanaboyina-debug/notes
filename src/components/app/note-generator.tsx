@@ -1,15 +1,12 @@
 'use client';
 
-import React, { useState, useEffect, useTransition, useActionState } from 'react';
+import React, { useEffect, useTransition, useActionState } from 'react';
 import { useFormStatus } from 'react-dom';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { generateNotesFromQuestionAction, generateNotesFromImageAction } from '@/app/actions';
-import { FileQuestion, ImageUp, LoaderCircle } from 'lucide-react';
-import Image from 'next/image';
+import { generateNotesFromQuestionAction } from '@/app/actions';
+import { LoaderCircle } from 'lucide-react';
 import { Logo } from './icons';
 import { GenerateNotesFromQuestionOutput } from '@/ai/flows/generate-notes-from-question';
 
@@ -31,11 +28,7 @@ function SubmitButton({ children }: { children: React.ReactNode }) {
 const NoteGenerator: React.FC<NoteGeneratorProps> = ({ setNoteData, setIsLoading, setError }) => {
   const [isPending, startTransition] = useTransition();
   const [questionState, questionAction] = useActionState(generateNotesFromQuestionAction, { error: undefined, data: undefined });
-  const [imageState, imageAction] = useActionState(generateNotesFromImageAction, { error: undefined, data: undefined });
-  const [imagePreview, setImagePreview] = useState<string | null>(null);
-  const [imageDataUri, setImageDataUri] = useState<string>('');
   const questionFormRef = React.useRef<HTMLFormElement>(null);
-  const imageFormRef = React.useRef<HTMLFormElement>(null);
 
   useEffect(() => {
     setIsLoading(isPending);
@@ -53,42 +46,9 @@ const NoteGenerator: React.FC<NoteGeneratorProps> = ({ setNoteData, setIsLoading
     }
   }, [questionState, setNoteData, setError]);
 
-  useEffect(() => {
-    if (imageState?.data) {
-      setNoteData(imageState.data);
-      setError(null);
-      imageFormRef.current?.reset();
-      setImagePreview(null);
-      setImageDataUri('');
-    }
-    if (imageState?.error) {
-      setError(imageState.error);
-      setNoteData(null);
-    }
-  }, [imageState, setNoteData, setError]);
-
-  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      const reader = new FileReader();
-      reader.onload = (event) => {
-        const result = event.target?.result as string;
-        setImagePreview(result);
-        setImageDataUri(result);
-      };
-      reader.readAsDataURL(file);
-    }
-  };
-
   const handleQuestionSubmit = (formData: FormData) => {
     setNoteData(null);
     startTransition(() => questionAction(formData));
-  };
-  
-  const handleImageSubmit = (formData: FormData) => {
-    setNoteData(null);
-    formData.append('photoDataUri', imageDataUri);
-    startTransition(() => imageAction(formData));
   };
 
   return (
@@ -98,56 +58,24 @@ const NoteGenerator: React.FC<NoteGeneratorProps> = ({ setNoteData, setIsLoading
           <h2 className="text-lg font-headline font-semibold text-foreground">Notes AI</h2>
         </div>
       
-        <Tabs defaultValue="question" className="w-full flex-1">
-          <TabsList className="grid w-full grid-cols-2">
-            <TabsTrigger value="question">
-              <FileQuestion className="mr-2 h-4 w-4" /> Question
-            </TabsTrigger>
-            <TabsTrigger value="image">
-              <ImageUp className="mr-2 h-4 w-4" /> Image
-            </TabsTrigger>
-          </TabsList>
-          <TabsContent value="question">
-            <Card className="border-0 shadow-none bg-transparent">
-              <CardHeader>
-                <CardTitle>Ask a Question</CardTitle>
-                <CardDescription>Generate notes by asking a question on any topic.</CardDescription>
-              </CardHeader>
-              <CardContent>
-                <form ref={questionFormRef} action={handleQuestionSubmit} className="space-y-4">
-                  <Textarea
-                    name="question"
-                    placeholder="e.g., Explain the theory of relativity in simple terms."
-                    className="min-h-[200px]"
-                    required
-                  />
-                  {questionState?.error && <p className="text-sm text-destructive">{questionState.error}</p>}
-                  <SubmitButton>Generate Notes</SubmitButton>
-                </form>
-              </CardContent>
-            </Card>
-          </TabsContent>
-          <TabsContent value="image">
-            <Card className="border-0 shadow-none bg-transparent">
-              <CardHeader>
-                <CardTitle>Upload an Image</CardTitle>
-                <CardDescription>Generate notes from an image of a document, whiteboard, etc.</CardDescription>
-              </CardHeader>
-              <CardContent>
-                <form ref={imageFormRef} action={handleImageSubmit} className="space-y-4">
-                  <Input name="image" type="file" accept="image/*" onChange={handleImageChange} required />
-                  {imagePreview && (
-                    <div className="mt-4 relative aspect-video w-full overflow-hidden rounded-md">
-                      <Image src={imagePreview} alt="Image preview" layout="fill" objectFit="contain" />
-                    </div>
-                  )}
-                  {imageState?.error && <p className="text-sm text-destructive">{imageState.error}</p>}
-                  <SubmitButton>Generate from Image</SubmitButton>
-                </form>
-              </CardContent>
-            </Card>
-          </TabsContent>
-        </Tabs>
+        <Card className="border-0 shadow-none bg-transparent">
+          <CardHeader>
+            <CardTitle>Ask a Question</CardTitle>
+            <CardDescription>Generate notes by asking a question on any topic.</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <form ref={questionFormRef} action={handleQuestionSubmit} className="space-y-4">
+              <Textarea
+                name="question"
+                placeholder="e.g., Explain the theory of relativity in simple terms."
+                className="min-h-[200px]"
+                required
+              />
+              {questionState?.error && <p className="text-sm text-destructive">{questionState.error}</p>}
+              <SubmitButton>Generate Notes</SubmitButton>
+            </form>
+          </CardContent>
+        </Card>
 
         <div className='p-2'>
             <p className='text-xs text-muted-foreground text-center'>&copy; A.Uma Maheswari Notes AI</p>

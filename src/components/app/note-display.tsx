@@ -8,7 +8,7 @@ import { GenerateNotesFromQuestionOutput } from '@/ai/flows/generate-notes-from-
 import Image from 'next/image';
 
 interface NoteDisplayProps {
-  noteData: GenerateNotesFromQuestionOutput | null;
+  noteData: GenerateNotesFromQuestionOutput & { diagram?: string } | null;
   isLoading: boolean;
 }
 
@@ -96,7 +96,7 @@ const NoteDisplay: React.FC<NoteDisplayProps> = ({ noteData, isLoading }) => {
              <Sparkles className="w-20 h-20 text-primary mb-6" />
             <h1 className="text-4xl font-headline font-bold text-primary-foreground/90">Welcome to A.Uma Maheswari Notes AI</h1>
             <p className="mt-4 text-lg text-muted-foreground max-w-2xl">
-              Unlock knowledge instantly. Generate comprehensive notes from your questions or images. Get started by using the panel on the left.
+              Unlock knowledge instantly. Generate comprehensive notes from your questions. Get started by using the panel on the left.
             </p>
           </div>
         )}
