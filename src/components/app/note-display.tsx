@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { LoaderCircle, Sparkles, Printer } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import katex from 'katex';
-import { PDFDocument, rgb } from 'pdf-lib';
+import { PDFDocument } from 'pdf-lib';
 import html2canvas from 'html2canvas';
 
 interface NoteDisplayProps {
@@ -35,8 +35,9 @@ const renderContent = (text: string) => {
   const processAnswer = (answer: string) => {
     const formulaPlaceholders: { [key: string]: string } = {};
     let formulaIndex = 0;
-    
-    let processedAnswer = answer.replace(/\$\$([\s\S]*?)\$\$/g, (match, formula) => {
+
+    // Isolate formulas and replace with placeholders
+    let answerWithPlaceholders = answer.replace(/\$\$([\s\S]*?)\$\$/g, (match, formula) => {
       try {
         const placeholder = `__KATEX_BLOCK_${formulaIndex++}__`;
         formulaPlaceholders[placeholder] = katex.renderToString(formula, { displayMode: true, throwOnError: false });
@@ -47,7 +48,7 @@ const renderContent = (text: string) => {
       }
     });
 
-    processedAnswer = processedAnswer.replace(/\\\(([\s\S]*?)\\\)/g, (match, formula) => {
+    answerWithPlaceholders = answerWithPlaceholders.replace(/\\\(([\s\S]*?)\\\)/g, (match, formula) => {
       try {
         const placeholder = `__KATEX_INLINE_${formulaIndex++}__`;
         formulaPlaceholders[placeholder] = katex.renderToString(formula, { displayMode: false, throwOnError: false });
@@ -58,11 +59,13 @@ const renderContent = (text: string) => {
       }
     });
     
+    // Replace newlines with <br> in the text that is NOT a formula
+    let processedAnswer = answerWithPlaceholders.replace(/\n/g, '<br />');
+    
+    // Re-insert the rendered formulas
     for (const placeholder in formulaPlaceholders) {
         processedAnswer = processedAnswer.replace(placeholder, formulaPlaceholders[placeholder]);
     }
-    
-    processedAnswer = processedAnswer.replace(/\n/g, '<br />');
 
     return processedAnswer;
   };
@@ -95,26 +98,30 @@ const NoteDisplay: React.FC<NoteDisplayProps> = ({ noteData, isLoading }) => {
     const element = printRef.current;
     if (!element) return;
 
+    // Temporarily make the print area visible for accurate canvas capture
+    const originalVisibility = element.style.visibility;
+    element.style.visibility = 'visible';
+
     const canvas = await html2canvas(element, {
-      scale: 2,
+      scale: 2, // Higher scale for better quality
+      useCORS: true,
+      logging: false,
     });
-    const data = canvas.toDataURL('image/png');
+
+    element.style.visibility = originalVisibility;
+
+    const imgData = canvas.toDataURL('image/png');
 
     const pdfDoc = await PDFDocument.create();
-    const page = pdfDoc.addPage();
-    const pngImage = await pdfDoc.embedPng(data);
-    const { width, height } = pngImage.scale(0.5);
-    
-    const pageHeight = page.getHeight();
-    const pageWidth = page.getWidth();
+    const pngImage = await pdfDoc.embedPng(imgData);
 
-    const scale = Math.min(pageWidth / width, pageHeight / height);
+    const page = pdfDoc.addPage([canvas.width / 2, canvas.height / 2]);
 
     page.drawImage(pngImage, {
-        x: (pageWidth - width * scale) / 2,
-        y: (pageHeight - height * scale) / 2,
-        width: width * scale,
-        height: height* scale
+        x: 0,
+        y: 0,
+        width: page.getWidth(),
+        height: page.getHeight(),
     });
 
     const pdfBytes = await pdfDoc.save();
@@ -147,8 +154,10 @@ const NoteDisplay: React.FC<NoteDisplayProps> = ({ noteData, isLoading }) => {
               )}
             </CardHeader>
             <CardContent>
-              <div ref={printRef} id="notes-content" className="prose prose-lg max-w-none text-foreground font-body bg-card p-4">
-                {renderContent(noteData.notes)}
+              <div id="notes-content-wrapper">
+                <div ref={printRef} id="notes-content" className="prose prose-lg max-w-none text-foreground font-body bg-card p-4">
+                  {renderContent(noteData.notes)}
+                </div>
               </div>
             </CardContent>
           </>
