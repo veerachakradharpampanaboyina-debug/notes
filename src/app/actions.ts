@@ -52,7 +52,7 @@ export async function generateNotesFromImageAction(prevState: any, formData: For
 
   try {
     const result = await generateNotesFromImage({ photoDataUri: validatedFields.data.photoDataUri });
-    return { data: { notes: result.notes } };
+    return { data: { notes: result.notes, diagram: undefined } };
   } catch (error) {
     console.error(error);
     return { error: 'An unexpected error occurred while processing the image. Please try again.' };
