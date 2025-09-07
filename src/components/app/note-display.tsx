@@ -16,16 +16,34 @@ const renderContent = (text: string) => {
   for (let i = 0; i < lines.length; i++) {
     if (lines[i].startsWith('Q:')) {
       const question = lines[i].substring(2).trim();
-      const answer = (lines[i + 1] && lines[i+1].startsWith('A:')) ? lines[i + 1].substring(2).trim() : 'No answer provided.';
+      let answer = '';
+      
+      // Look for the start of the answer
+      if (lines[i + 1] && lines[i+1].startsWith('A:')) {
+        let j = i + 1;
+        // Everything after 'A:' until the next 'Q:' is part of the answer
+        while (j < lines.length && !lines[j].startsWith('Q:')) {
+          answer += lines[j] + '\n';
+          j++;
+        }
+        answer = answer.substring(2).trim(); // Remove the initial 'A:'
+        i = j - 1; // Move the main loop index to the last line of the answer
+      } else {
+        answer = 'No answer provided.';
+        i++; // Move past the question line
+      }
+      
       qaPairs.push({ question, answer });
-      i++; // Skip the answer line
     }
   }
 
   return qaPairs.map((pair, index) => (
     <div key={index} className="mb-6">
       <p className="font-semibold text-lg mb-2 text-primary">{pair.question}</p>
-      <p className="text-muted-foreground leading-relaxed">{pair.answer}</p>
+      <div
+        className="text-muted-foreground leading-relaxed prose-p:my-2 prose-headings:my-4 prose-headings:font-semibold prose-headings:text-foreground"
+        dangerouslySetInnerHTML={{ __html: pair.answer.replace(/### (.*)/g, '<h3 class="text-md font-medium">$1</h3>').replace(/\n/g, '<br />') }}
+      />
     </div>
   ));
 };

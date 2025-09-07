@@ -26,7 +26,7 @@ const GenerateNotesFromImageOutputSchema = z.object({
   notes: z
     .string()
     .describe(
-      'The notes generated from the image in a structured Q&A format, like "Q: ...\\nA: ..." for each point.'
+      'The notes generated from the image in a structured Q&A format, like "Q: ...\\nA: ..." for each point. For long answers, use markdown headings (e.g., "### Sub-heading") to structure the text.'
     ),
 });
 export type GenerateNotesFromImageOutput = z.infer<
@@ -47,9 +47,20 @@ const prompt = ai.definePrompt({
 
 Format your response as a series of questions and answers that break down the key information in the image.
 Start each question with "Q:" and each answer with "A:". Separate each Q&A pair with a newline.
+
+For very long and detailed answers (more than 3-4 paragraphs), you must break down the answer into smaller sections using markdown sub-headings (e.g., "### Sub-heading"). Aim for 10 to 14 sub-headings for extremely detailed topics. Do not use sub-headings for short answers.
+
 For example:
 Q: What is the main subject of the image?
-A: The main subject is a whiteboard with handwritten notes.
+A: The main subject is a whiteboard with handwritten notes about photosynthesis.
+
+Q: Can you explain the process of photosynthesis based on the notes?
+A: 
+### Light-Dependent Reactions
+This is the first stage of photosynthesis...
+
+### Calvin Cycle (Light-Independent Reactions)
+This is the second stage...
 
 Image: {{media url=photoDataUri}}`,
 });

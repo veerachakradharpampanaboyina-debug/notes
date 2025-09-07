@@ -22,7 +22,7 @@ const GenerateNotesFromQuestionOutputSchema = z.object({
   notes: z
     .string()
     .describe(
-      'The generated notes in a structured Q&A format, like "Q: ...\\nA: ..." for each point.'
+      'The generated notes in a structured Q&A format, like "Q: ...\\nA: ..." for each point. For long answers, use markdown headings (e.g., "### Sub-heading") to structure the text.'
     ),
 });
 export type GenerateNotesFromQuestionOutput = z.infer<
@@ -43,9 +43,20 @@ const prompt = ai.definePrompt({
   
 Format your response as a series of questions and answers that break down the main topic.
 Start each question with "Q:" and each answer with "A:". Separate each Q&A pair with a newline.
+
+For very long and detailed answers (more than 3-4 paragraphs), you must break down the answer into smaller sections using markdown sub-headings (e.g., "### Sub-heading"). Aim for 10 to 14 sub-headings for extremely detailed topics. Do not use sub-headings for short answers.
+
 For example:
 Q: What is the main point?
 A: This is the answer to the main point.
+
+Q: Can you explain the theory of relativity?
+A: 
+### Special Relativity
+This part of the theory deals with...
+
+### General Relativity
+This part of the theory deals with...
 
 User's question: {{{question}}}`,
 });
