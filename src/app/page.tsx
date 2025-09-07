@@ -15,13 +15,6 @@ export default function HomePage() {
             <BrainCircuit className="h-6 w-6 text-primary" />
             <span className="font-bold">A.Uma Maheswari Notes AI</span>
           </Link>
-          <div className="flex flex-1 items-center justify-end space-x-4">
-            <nav className="flex items-center space-x-2">
-              <Button asChild>
-                <Link href="/app">Launch App</Link>
-              </Button>
-            </nav>
-          </div>
         </div>
       </header>
 
@@ -38,9 +31,11 @@ export default function HomePage() {
                     Our application leverages the power of generative AI to help you create well-structured and comprehensive notes from either a simple question or an uploaded image.
                   </p>
                 </div>
-                <Button asChild size="lg">
-                  <Link href="/app">Get Started</Link>
-                </Button>
+                <div className="flex justify-start">
+                  <Button asChild size="lg">
+                    <Link href="/app">Launch App</Link>
+                  </Button>
+                </div>
               </div>
               <Image
                 src="https://picsum.photos/600/400"
