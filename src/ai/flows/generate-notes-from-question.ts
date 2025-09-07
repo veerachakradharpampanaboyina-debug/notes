@@ -52,6 +52,8 @@ const prompt = ai.definePrompt({
 Format your response as a series of questions and answers that break down the main topic.
 Start each question with "Q:" and each answer with "A:". Separate each Q&A pair with a newline. Do not use any markdown symbols like *, **, #, or '''.
 
+For mathematical or scientific questions that require calculations or derivations, provide a clear, step-by-step explanation. Break down the solution into logical steps, explaining each one clearly.
+
 For very long and detailed answers (more than 3-4 paragraphs), you must break down the answer into smaller sections using markdown sub-headings (e.g., "### Sub-heading"). Aim for 10 to 14 sub-headings for extremely detailed topics. Do not use sub-headings for short answers.
 
 If the user's question involves a concept that can be explained well with a block diagram (like a system's architecture, a process flow, or a complex relationship between components), use the generateDiagram tool to create one. Provide a detailed prompt for the diagram in the 'diagramPrompt' parameter.
