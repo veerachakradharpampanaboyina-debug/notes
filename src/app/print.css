@@ -2,7 +2,7 @@
   body {
     background-color: white !important;
     color: black !important;
-    font-family: 'Times New Roman', Times, serif !important;
+    font-family: 'Literata', 'Times New Roman', serif !important;
   }
   
   .print-hide {
@@ -15,6 +15,28 @@
     margin: 0 !important;
     box-shadow: none !important;
     border: none !important;
+  }
+
+  .prose {
+    font-size: 12pt !important;
+  }
+
+  .prose h3 {
+    font-size: 14pt !important;
+    margin-top: 1.5em !important;
+    margin-bottom: 0.5em !important;
+  }
+  
+  .prose p {
+    line-height: 1.5 !important;
+  }
+  
+  p.font-bold {
+    font-size: 14pt !important;
+  }
+  
+  span.font-bold {
+     font-size: 12pt !important;
   }
 
   @page {
