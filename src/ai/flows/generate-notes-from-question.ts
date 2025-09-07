@@ -46,13 +46,16 @@ Start each question with "Q:" and each answer with "A:". Separate each Q&A pair 
 
 For mathematical or scientific questions that require calculations or derivations, provide a clear, step-by-step explanation. Break down the solution into logical steps, explaining each one clearly.
 
-For very long and detailed answers (more than 3-4 paragraphs), you must break down the answer into smaller sections using markdown sub-headings (e.g., "### Sub-heading"). Aim for a very large number of sub-headings for extremely detailed topics. Each sub-heading must be followed by a detailed explanation of at least 3 to 4 lines. Do not use sub-headings for short answers.
+Only if the user explicitly asks for "headings" or "subheadings" in their question, should you use them. For very long and detailed answers (more than 3-4 paragraphs), you must break down the answer into smaller sections using markdown sub-headings (e.g., "### Sub-heading"). Aim for a very large number of sub-headings for extremely detailed topics. Each sub-heading must be followed by a detailed explanation of at least 3 to 4 lines. Do not use sub-headings for short answers or if the user did not ask for them.
 
 For example:
 Q: What is the main point?
 A: This is the answer to the main point.
 
 Q: Can you explain the theory of relativity?
+A: This is a normal paragraph answer without subheadings.
+
+Q: Can you explain the theory of relativity with subheadings?
 A: 
 ### Special Relativity
 This part of the theory deals with the relationship between space and time for objects moving at constant speeds. One of the key postulates is that the laws of physics are the same for all non-accelerating observers. This leads to interesting consequences like time dilation and length contraction.
