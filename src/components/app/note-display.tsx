@@ -18,19 +18,17 @@ const renderContent = (text: string) => {
       const question = lines[i].substring(2).trim();
       let answer = '';
       
-      // Look for the start of the answer
       if (lines[i + 1] && lines[i+1].startsWith('A:')) {
         let j = i + 1;
-        // Everything after 'A:' until the next 'Q:' is part of the answer
         while (j < lines.length && !lines[j].startsWith('Q:')) {
           answer += lines[j] + '\n';
           j++;
         }
-        answer = answer.substring(2).trim(); // Remove the initial 'A:'
-        i = j - 1; // Move the main loop index to the last line of the answer
+        answer = answer.substring(2).trim(); 
+        i = j - 1;
       } else {
         answer = 'No answer provided.';
-        i++; // Move past the question line
+        i++;
       }
       
       qaPairs.push({ question, answer });
@@ -39,11 +37,14 @@ const renderContent = (text: string) => {
 
   return qaPairs.map((pair, index) => (
     <div key={index} className="mb-6">
-      <p className="font-semibold text-lg mb-2 text-primary">{pair.question}</p>
-      <div
-        className="text-muted-foreground leading-relaxed prose-p:my-2 prose-headings:my-4 prose-headings:font-semibold prose-headings:text-foreground"
-        dangerouslySetInnerHTML={{ __html: pair.answer.replace(/### (.*)/g, '<h3 class="text-md font-medium">$1</h3>').replace(/\n/g, '<br />') }}
-      />
+      <p className="font-semibold text-lg mb-1 text-primary">Question {index + 1}: {pair.question}</p>
+      <div className="font-semibold text-lg mb-2 text-primary flex items-start">
+        <span className="text-muted-foreground mr-2">Answer {index + 1}:</span>
+        <div
+            className="text-muted-foreground leading-relaxed prose-p:my-2 prose-headings:my-4 prose-headings:font-semibold prose-headings:text-foreground"
+            dangerouslySetInnerHTML={{ __html: pair.answer.replace(/### (.*)/g, '<h3 class="text-md font-medium">$1</h3>').replace(/\n/g, '<br />') }}
+        />
+      </div>
     </div>
   ));
 };
