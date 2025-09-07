@@ -74,9 +74,8 @@ const renderContent = (text: string) => {
 
 const NoteDisplay: React.FC<NoteDisplayProps> = ({ noteData, isLoading }) => {
   const notes = noteData?.notes;
-  const notesContentRef = useRef<HTMLDivElement>(null);
   
-  const handleDownload = async () => {
+  const handleDownload = () => {
     if (!notes) return;
 
     const pdf = new jsPDF({
@@ -89,15 +88,18 @@ const NoteDisplay: React.FC<NoteDisplayProps> = ({ noteData, isLoading }) => {
     const pageHeight = pdf.internal.pageSize.getHeight();
     const contentWidth = pdf.internal.pageSize.getWidth() - margin * 2;
     let y = margin;
-    const lineHeight = 1.4;
     const paraSpacing = 10;
 
-    const addText = (text: string, size: number, isBold = false) => {
+    const addText = (text: string, size: number, isBold = false, isLatex = false) => {
       pdf.setFontSize(size);
       pdf.setFont(undefined, isBold ? 'bold' : 'normal');
-      const lines = pdf.splitTextToSize(text, contentWidth);
+
+      // Basic handling for special characters in LaTeX, more may be needed
+      const processedText = isLatex ? text.replace(/\\/g, '') : text;
+
+      const lines = pdf.splitTextToSize(processedText, contentWidth);
       for (const line of lines) {
-        if (y + (size * lineHeight) > pageHeight - margin) {
+        if (y + size > pageHeight - margin) {
           pdf.addPage();
           y = margin;
         }
@@ -126,25 +128,42 @@ const NoteDisplay: React.FC<NoteDisplayProps> = ({ noteData, isLoading }) => {
         y += paraSpacing;
       }
       
+      if (y + 30 > pageHeight - margin) { // Check for question space
+          pdf.addPage();
+          y = margin;
+      }
+      
       addText(`Question ${i + 1}: ${pair.question}`, 15, true);
       y += paraSpacing / 2;
 
       if (pair.answer) {
+        if (y + 30 > pageHeight - margin) { // Check for answer space
+          pdf.addPage();
+          y = margin;
+        }
         addText(`Answer ${i + 1}:`, 15, true);
         
-        const answerLines = pair.answer.split('\n');
+        const answerParts = pair.answer.split(/(\$\$[\s\S]*?\$\$|\\\([\s\S]*?\\\))/g);
 
-        for (const line of answerLines) {
-          if (line.startsWith('### ')) {
-            y += paraSpacing / 2;
-            addText(line.substring(4), 15, true);
-            y += paraSpacing / 2;
-          } else {
-            const textWithFormulas = line
-              .replace(/\$\$([\s\S]*?)\$\$/g, ' $1 ')
-              .replace(/\\\(([\s\S]*?)\\\)/g, ' $1 ');
-            addText(textWithFormulas, 13, false);
-          }
+        for (const part of answerParts) {
+            if (part.startsWith('$$') && part.endsWith('$$')) {
+                const formula = part.slice(2, -2);
+                addText(formula, 13, false, true);
+            } else if (part.startsWith('\\(') && part.endsWith('\\)')) {
+                const formula = part.slice(2, -2);
+                addText(formula, 13, false, true);
+            } else {
+                const lines = part.split('\n');
+                for (const line of lines) {
+                    if (line.startsWith('### ')) {
+                        y += paraSpacing / 2;
+                        addText(line.substring(4), 15, true);
+                        y += paraSpacing / 2;
+                    } else if (line.trim()) {
+                        addText(line, 13, false);
+                    }
+                }
+            }
         }
       }
     }
@@ -171,7 +190,7 @@ const NoteDisplay: React.FC<NoteDisplayProps> = ({ noteData, isLoading }) => {
               </Button>
             </CardHeader>
             <CardContent>
-              <div ref={notesContentRef} className="prose prose-lg max-w-none text-foreground font-body">
+              <div className="prose prose-lg max-w-none text-foreground font-body">
                 {renderContent(notes)}
               </div>
             </CardContent>
