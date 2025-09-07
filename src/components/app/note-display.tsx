@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useRef, useEffect } from 'react';
+import React, { useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { Download, LoaderCircle, Sparkles } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -80,9 +80,9 @@ const NoteDisplay: React.FC<NoteDisplayProps> = ({ noteData, isLoading }) => {
   const handleDownload = async () => {
     const content = notesContentRef.current;
     if (!content) return;
-
+  
     document.body.classList.add('print-styles-active');
-
+  
     const canvas = await html2canvas(content, {
       scale: 2,
       useCORS: true,
@@ -90,37 +90,34 @@ const NoteDisplay: React.FC<NoteDisplayProps> = ({ noteData, isLoading }) => {
       windowWidth: content.scrollWidth,
       windowHeight: content.scrollHeight,
     });
-    
+  
     document.body.classList.remove('print-styles-active');
     
     const imgData = canvas.toDataURL('image/png');
     const pdf = new jsPDF({
       orientation: 'portrait',
-      unit: 'px',
+      unit: 'pt',
       format: 'a4'
     });
-
+  
     const pdfWidth = pdf.internal.pageSize.getWidth();
     const pdfHeight = pdf.internal.pageSize.getHeight();
     const margin = 40;
-
-    const imgWidth = canvas.width;
-    const imgHeight = canvas.height;
-    
+  
     const contentWidth = pdfWidth - (margin * 2);
-    const contentHeight = (contentWidth / imgWidth) * imgHeight;
+    const contentHeight = (contentWidth / canvas.width) * canvas.height;
     
     let heightLeft = contentHeight;
-    let position = margin;
+    let position = 0;
     
-    pdf.addImage(imgData, 'PNG', margin, position, contentWidth, contentHeight);
-    heightLeft -= (pdfHeight - 2 * margin);
-
+    pdf.addImage(imgData, 'PNG', margin, margin, contentWidth, contentHeight);
+    heightLeft -= (pdfHeight - (2 * margin));
+  
     while (heightLeft > 0) {
-      position = heightLeft - contentHeight;
+      position -= (pdfHeight - (2 * margin));
       pdf.addPage();
       pdf.addImage(imgData, 'PNG', margin, position, contentWidth, contentHeight);
-      heightLeft -= (pdfHeight - 2 * margin);
+      heightLeft -= (pdfHeight - (2 * margin));
     }
     
     pdf.save('notes.pdf');
