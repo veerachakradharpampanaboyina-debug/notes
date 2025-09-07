@@ -34,9 +34,14 @@ const renderContent = (text: string) => {
   const processAnswer = (answer: string) => {
     let processedAnswer = answer.replace(/### (.*)/g, '<h3 class="text-md font-bold my-2">$1</h3>');
 
+    const formulaPlaceholders: { [key: string]: string } = {};
+    let formulaIndex = 0;
+
     processedAnswer = processedAnswer.replace(/\$\$([\s\S]*?)\$\$/g, (match, formula) => {
       try {
-        return katex.renderToString(formula, { displayMode: true, throwOnError: false });
+        const placeholder = `__KATEX_BLOCK_${formulaIndex++}__`;
+        formulaPlaceholders[placeholder] = katex.renderToString(formula, { displayMode: true, throwOnError: false });
+        return placeholder;
       } catch (e) {
         console.error('KaTeX rendering error (block):', e);
         return match;
@@ -45,7 +50,9 @@ const renderContent = (text: string) => {
 
     processedAnswer = processedAnswer.replace(/\\\(([\s\S]*?)\\\)/g, (match, formula) => {
       try {
-        return katex.renderToString(formula, { displayMode: false, throwOnError: false });
+        const placeholder = `__KATEX_INLINE_${formulaIndex++}__`;
+        formulaPlaceholders[placeholder] = katex.renderToString(formula, { displayMode: false, throwOnError: false });
+        return placeholder;
       } catch (e) {
         console.error('KaTeX rendering error (inline):', e);
         return match;
@@ -53,6 +60,10 @@ const renderContent = (text: string) => {
     });
     
     processedAnswer = processedAnswer.replace(/\n/g, '<br />');
+
+    for (const placeholder in formulaPlaceholders) {
+        processedAnswer = processedAnswer.replace(placeholder, formulaPlaceholders[placeholder]);
+    }
 
     return processedAnswer;
   };
@@ -73,10 +84,21 @@ const renderContent = (text: string) => {
   ));
 };
 
+const PrintButton = React.forwardRef<HTMLButtonElement, { onClick: () => void }>(({ onClick }, ref) => {
+    return (
+        <Button ref={ref} onClick={onClick}>
+            <Printer className="mr-2 h-4 w-4" />
+            Print / Save as PDF
+        </Button>
+    );
+});
+PrintButton.displayName = 'PrintButton';
+
 
 const NoteDisplay: React.FC<NoteDisplayProps> = ({ noteData, isLoading }) => {
   const [isClient, setIsClient] = useState(false);
   const printRef = useRef<HTMLDivElement>(null);
+  const printTriggerRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     setIsClient(true);
@@ -85,6 +107,7 @@ const NoteDisplay: React.FC<NoteDisplayProps> = ({ noteData, isLoading }) => {
   const handlePrint = useReactToPrint({
     content: () => printRef.current,
     documentTitle: 'notes',
+    trigger: () => printTriggerRef.current,
   });
   
   return (
@@ -100,9 +123,9 @@ const NoteDisplay: React.FC<NoteDisplayProps> = ({ noteData, isLoading }) => {
             <CardHeader className="flex flex-row items-center justify-between print-hide">
               <CardTitle className="font-headline text-3xl text-primary-foreground/80">Your Generated Notes</CardTitle>
               {isClient && (
-                <Button onClick={handlePrint}>
-                  <Printer className="mr-2 h-4 w-4" />
-                  Print / Save as PDF
+                 <Button onClick={handlePrint}>
+                    <Printer className="mr-2 h-4 w-4" />
+                    Print / Save as PDF
                 </Button>
               )}
             </CardHeader>
