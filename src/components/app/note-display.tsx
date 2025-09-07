@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Download, LoaderCircle, Sparkles } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import katex from 'katex';
-import jsPDF from 'jspdf';
+import { PDFDocument, rgb } from 'pdf-lib';
 import html2canvas from 'html2canvas';
 
 interface NoteDisplayProps {
@@ -80,38 +80,35 @@ const NoteDisplay: React.FC<NoteDisplayProps> = ({ noteData, isLoading }) => {
     setIsClient(true);
   }, []);
   
-  const handleDownload = () => {
+  const handleDownload = async () => {
     const input = document.getElementById('notes-content');
     if (input) {
-      html2canvas(input, {
-        scale: 2, // Increase scale for better quality
+      const canvas = await html2canvas(input, {
+        scale: 2,
         useCORS: true,
-      }).then(canvas => {
-        const imgData = canvas.toDataURL('image/png');
-        const pdf = new jsPDF('p', 'mm', 'a4');
-        const pdfWidth = pdf.internal.pageSize.getWidth();
-        const pdfHeight = pdf.internal.pageSize.getHeight();
-        const canvasWidth = canvas.width;
-        const canvasHeight = canvas.height;
-        const ratio = canvasWidth / canvasHeight;
-        const width = pdfWidth;
-        const height = width / ratio;
-
-        let position = 0;
-        let heightLeft = canvasHeight;
-
-        pdf.addImage(imgData, 'PNG', 0, position, width, height);
-        heightLeft -= pdf.internal.pageSize.getHeight() * (canvasWidth/width) ;
-
-        while (heightLeft > 0) {
-          position = heightLeft - canvasHeight;
-          pdf.addPage();
-          pdf.addImage(imgData, 'PNG', 0, position, width, height);
-          heightLeft -= pdf.internal.pageSize.getHeight() * (canvasWidth/width) ;
-        }
-        
-        pdf.save('notes.pdf');
       });
+      const imgData = canvas.toDataURL('image/png');
+      
+      const pdfDoc = await PDFDocument.create();
+      const pngImage = await pdfDoc.embedPng(imgData);
+      
+      const page = pdfDoc.addPage([canvas.width, canvas.height]);
+      page.drawImage(pngImage, {
+        x: 0,
+        y: 0,
+        width: canvas.width,
+        height: canvas.height,
+      });
+
+      const pdfBytes = await pdfDoc.save();
+
+      const blob = new Blob([pdfBytes], { type: 'application/pdf' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = 'notes.pdf';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
     }
   };
 
