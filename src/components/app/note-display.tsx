@@ -6,8 +6,6 @@ import { Button } from '@/components/ui/button';
 import { LoaderCircle, Sparkles, Printer } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import katex from 'katex';
-import { PDFDocument } from 'pdf-lib';
-import html2canvas from 'html2canvas';
 
 interface NoteDisplayProps {
   noteData: { notes: string; } | null;
@@ -33,11 +31,12 @@ const renderContent = (text: string) => {
   }
   
   const processAnswer = (answer: string) => {
+    let answerWithPlaceholders = answer;
     const formulaPlaceholders: { [key: string]: string } = {};
     let formulaIndex = 0;
 
-    // Isolate formulas and replace with placeholders
-    let answerWithPlaceholders = answer.replace(/\$\$([\s\S]*?)\$\$/g, (match, formula) => {
+    // Isolate block formulas
+    answerWithPlaceholders = answerWithPlaceholders.replace(/\$\$([\s\S]*?)\$\$/g, (match, formula) => {
       try {
         const placeholder = `__KATEX_BLOCK_${formulaIndex++}__`;
         formulaPlaceholders[placeholder] = katex.renderToString(formula, { displayMode: true, throwOnError: false });
@@ -48,6 +47,7 @@ const renderContent = (text: string) => {
       }
     });
 
+    // Isolate inline formulas
     answerWithPlaceholders = answerWithPlaceholders.replace(/\\\(([\s\S]*?)\\\)/g, (match, formula) => {
       try {
         const placeholder = `__KATEX_INLINE_${formulaIndex++}__`;
@@ -93,70 +93,6 @@ const NoteDisplay: React.FC<NoteDisplayProps> = ({ noteData, isLoading }) => {
   useEffect(() => {
     setIsClient(true);
   }, []);
-
-  const handleDownload = async () => {
-    const element = printRef.current;
-    if (!element) return;
-  
-    const canvas = await html2canvas(element, {
-      scale: 2,
-      windowWidth: element.scrollWidth,
-      windowHeight: element.scrollHeight,
-      scrollY: -window.scrollY,
-      useCORS: true,
-      allowTaint: true,
-    });
-  
-    const imgData = canvas.toDataURL('image/png');
-    const pdfDoc = await PDFDocument.create();
-    const pngImage = await pdfDoc.embedPng(imgData);
-  
-    const a4_width_pt = 595.28;
-    const a4_height_pt = 841.89;
-  
-    const canvasAspectRatio = canvas.width / canvas.height;
-    const pageAspectRatio = a4_width_pt / a4_height_pt;
-  
-    let pdfImageWidth = a4_width_pt;
-    let pdfImageHeight = a4_width_pt / canvasAspectRatio;
-  
-    if (canvasAspectRatio < pageAspectRatio) {
-        pdfImageHeight = a4_height_pt;
-        pdfImageWidth = a4_height_pt * canvasAspectRatio;
-    }
-  
-    const totalPdfHeight = pdfImageHeight;
-    let yOffset = 0;
-  
-    while(yOffset < totalPdfHeight) {
-        const page = pdfDoc.addPage([a4_width_pt, a4_height_pt]);
-        const remainingHeight = totalPdfHeight - yOffset;
-        const pageContentHeight = Math.min(a4_height_pt, remainingHeight);
-        
-        page.drawImage(pngImage, {
-            x: (a4_width_pt - pdfImageWidth) / 2,
-            y: a4_height_pt - pageContentHeight,
-            width: pdfImageWidth,
-            height: totalPdfHeight, 
-            clip: {
-                x: 0,
-                y: yOffset,
-                width: canvas.width,
-                height: pageContentHeight / (totalPdfHeight / canvas.height)
-            }
-        });
-        yOffset += pageContentHeight;
-    }
-  
-    const pdfBytes = await pdfDoc.save();
-    const blob = new Blob([pdfBytes], { type: 'application/pdf' });
-    const link = document.createElement('a');
-    link.href = URL.createObjectURL(blob);
-    link.download = 'notes.pdf';
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-  };
   
   return (
       <Card className="h-full w-full min-h-[calc(100vh-2rem)] shadow-lg border-2 border-primary/20 print-container">
@@ -171,9 +107,9 @@ const NoteDisplay: React.FC<NoteDisplayProps> = ({ noteData, isLoading }) => {
             <CardHeader className="flex flex-row items-center justify-between print-hide">
               <CardTitle className="font-headline text-3xl text-primary-foreground/80">Your Generated Notes</CardTitle>
               {isClient && (
-                 <Button onClick={handleDownload}>
+                 <Button onClick={() => window.print()}>
                     <Printer className="mr-2 h-4 w-4" />
-                    Download PDF
+                    Print / Save as PDF
                 </Button>
               )}
             </CardHeader>
