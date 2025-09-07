@@ -18,11 +18,11 @@
   }
 
   .prose {
-    font-size: 8pt !important;
+    font-size: 13pt !important;
   }
 
   .prose h3 {
-    font-size: 10pt !important;
+    font-size: 15pt !important;
     margin-top: 1.5em !important;
     margin-bottom: 0.5em !important;
   }
@@ -31,20 +31,16 @@
     line-height: 1.5 !important;
   }
   
-  p.font-bold {
-    font-size: 10pt !important;
-  }
-  
-  span.font-bold {
-     font-size: 8pt !important;
+  .prose .font-bold, p.font-bold, span.font-bold {
+    font-size: 15pt !important;
   }
 
   .katex-display {
-    font-size: 10pt !important;
+    font-size: 15pt !important;
   }
   
   .katex {
-    font-size: 8pt !important;
+    font-size: 13pt !important;
   }
 
   @page {
@@ -53,18 +49,24 @@
 }
 
 body.print-styles-active .prose {
-  font-size: 8pt !important;
+  font-size: 13pt !important;
   color: black !important;
 }
 
 body.print-styles-active .prose h3 {
-  font-size: 10pt !important;
+  font-size: 15pt !important;
+}
+
+body.print-styles-active .prose .font-bold, 
+body.print-styles-active p.font-bold, 
+body.print-styles-active span.font-bold {
+  font-size: 15pt !important;
 }
 
 body.print-styles-active .katex-display {
-  font-size: 10pt !important;
+  font-size: 15pt !important;
 }
 
 body.print-styles-active .katex {
-  font-size: 8pt !important;
+  font-size: 13pt !important;
 }
