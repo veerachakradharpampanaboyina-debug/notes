@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Download, LoaderCircle, Sparkles } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import katex from 'katex';
+import { PDFDocument, rgb, StandardFonts } from 'pdf-lib';
 
 interface NoteDisplayProps {
   noteData: { notes: string; } | null;
@@ -74,8 +75,103 @@ const renderContent = (text: string) => {
 const NoteDisplay: React.FC<NoteDisplayProps> = ({ noteData, isLoading }) => {
   const notes = noteData?.notes;
   
-  const handleDownload = () => {
-    window.print();
+  const handleDownload = async () => {
+    if (!notes) return;
+
+    const pdfDoc = await PDFDocument.create();
+    const font = await pdfDoc.embedFont(StandardFonts.Helvetica);
+    const boldFont = await pdfDoc.embedFont(StandardFonts.HelveticaBold);
+    let page = pdfDoc.addPage();
+    const { width, height } = page.getSize();
+    const margin = 50;
+    let y = height - margin;
+
+    const qaPairs: { question: string, answer: string }[] = [];
+    const qaBlocks = notes.split(/(?=^Q:)/m).filter(block => block.trim());
+
+    for (const block of qaBlocks) {
+        const qIndex = block.indexOf('Q:');
+        const aIndex = block.indexOf('A:');
+        if (qIndex !== -1 && aIndex !== -1 && aIndex > qIndex) {
+            const question = `Question: ${block.substring(qIndex + 2, aIndex).trim()}`;
+            const answer = `Answer: ${block.substring(aIndex + 2).trim()}`;
+            qaPairs.push({ question, answer });
+        }
+    }
+    
+    const wrapText = (text: string, size: number, textFont: any, maxWidth: number) => {
+        const words = text.split(' ');
+        let lines: string[] = [];
+        let currentLine = '';
+
+        for(const word of words) {
+            const currentWidth = textFont.widthOfTextAtSize(currentLine + ' ' + word, size);
+            if(currentWidth < maxWidth) {
+                currentLine += ' ' + word;
+            } else {
+                lines.push(currentLine.trim());
+                currentLine = word;
+            }
+        }
+        lines.push(currentLine.trim());
+        return lines.map(l => l.trim()).filter(l => l);
+    };
+
+
+    for(const pair of qaPairs) {
+        const questionLines = wrapText(pair.question, 15, boldFont, width - 2 * margin);
+        
+        for(const line of questionLines) {
+            if (y < margin + 15) {
+                page = pdfDoc.addPage();
+                y = height - margin;
+            }
+            page.drawText(line, { x: margin, y, font: boldFont, size: 15, color: rgb(0,0,0) });
+            y -= 18;
+        }
+
+        y -= 10; // Space between question and answer
+
+        const answerParagraphs = pair.answer.split('\n');
+
+        for(const para of answerParagraphs) {
+            if(para.startsWith("###")) {
+                const subheading = para.replace("###", "").trim();
+                const subheadingLines = wrapText(subheading, 13, boldFont, width - 2 * margin);
+                 for(const line of subheadingLines) {
+                    if (y < margin + 13) {
+                        page = pdfDoc.addPage();
+                        y = height - margin;
+                    }
+                    page.drawText(line, { x: margin, y, font: boldFont, size: 13, color: rgb(0,0,0) });
+                    y -= 16;
+                }
+
+            } else {
+                 const cleanedPara = para.replace(/\$\$|\\\(/g, '').replace(/\\\)/g, '');
+                 const answerLines = wrapText(cleanedPara, 13, font, width - 2 * margin);
+                 for(const line of answerLines) {
+                    if (y < margin + 13) {
+                        page = pdfDoc.addPage();
+                        y = height - margin;
+                    }
+                    page.drawText(line, { x: margin, y, font, size: 13, color: rgb(0,0,0) });
+                    y -= 16;
+                 }
+            }
+            y -= 6; // Space between paragraphs in answer
+        }
+         y -= 12; // Space between Q&A pairs
+    }
+    
+
+    const pdfBytes = await pdfDoc.save();
+
+    const blob = new Blob([pdfBytes], { type: 'application/pdf' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = 'notes.pdf';
+    link.click();
   };
 
   return (
