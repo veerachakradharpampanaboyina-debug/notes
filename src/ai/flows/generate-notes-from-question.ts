@@ -10,6 +10,7 @@
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
+import {generateDiagramTool} from '@/ai/dev';
 
 const GenerateNotesFromQuestionInputSchema = z.object({
   question: z.string().describe('The question to generate notes for.'),
@@ -23,6 +24,12 @@ const GenerateNotesFromQuestionOutputSchema = z.object({
     .string()
     .describe(
       'The generated notes in a structured Q&A format, like "Q: ...\\nA: ..." for each point. For long answers, use markdown headings (e.g., "### Sub-heading") to structure the text. Do not use any other markdown symbols like *, **, #, or \'\'\'.'
+    ),
+  diagram: z
+    .string()
+    .optional()
+    .describe(
+      "A block diagram image as a data URI if one was generated, otherwise an empty string. Format: 'data:<mimetype>;base64,<encoded_data>'."
     ),
 });
 export type GenerateNotesFromQuestionOutput = z.infer<
@@ -39,6 +46,7 @@ const prompt = ai.definePrompt({
   name: 'generateNotesFromQuestionPrompt',
   input: {schema: GenerateNotesFromQuestionInputSchema},
   output: {schema: GenerateNotesFromQuestionOutputSchema},
+  tools: [generateDiagramTool],
   prompt: `You are an expert note taker and educator. Your goal is to provide a comprehensive, clear, and simple-to-understand answer to the user's question. The tone should be educational, making it easy for a student to grasp the concepts and use the notes for exam preparation to get full marks. Generate a response that could fill up to 25 pages when printed.
   
 Format your response as a series of questions and answers that break down the main topic.
@@ -73,7 +81,16 @@ const generateNotesFromQuestionFlow = ai.defineFlow(
     outputSchema: GenerateNotesFromQuestionOutputSchema,
   },
   async input => {
-    const {output} = await prompt(input);
-    return output!;
+    const llmResponse = await prompt(input);
+    const diagram =
+      llmResponse
+        .toolRequests()
+        .find(tr => tr.tool.name === 'generateDiagram')
+        ?.output?.valueOf()?.['diagram'] ?? '';
+
+    return {
+      notes: llmResponse.text(),
+      diagram,
+    };
   }
 );
