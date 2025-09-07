@@ -1,7 +1,7 @@
 'use client';
 
-import React, { useState, useEffect, useTransition } from 'react';
-import { useFormState, useFormStatus } from 'react-dom';
+import React, { useState, useEffect, useTransition, useActionState } from 'react';
+import { useFormStatus } from 'react-dom';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -30,8 +30,8 @@ function SubmitButton({ children }: { children: React.ReactNode }) {
 
 const NoteGenerator: React.FC<NoteGeneratorProps> = ({ setNotes, setIsLoading, setError }) => {
   const [isPending, startTransition] = useTransition();
-  const [questionState, questionAction] = useFormState(generateNotesFromQuestionAction, { error: undefined, data: undefined });
-  const [imageState, imageAction] = useFormState(generateNotesFromImageAction, { error: undefined, data: undefined });
+  const [questionState, questionAction] = useActionState(generateNotesFromQuestionAction, { error: undefined, data: undefined });
+  const [imageState, imageAction] = useActionState(generateNotesFromImageAction, { error: undefined, data: undefined });
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [imageDataUri, setImageDataUri] = useState<string>('');
   const questionFormRef = React.useRef<HTMLFormElement>(null);
