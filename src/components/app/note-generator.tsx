@@ -8,10 +8,10 @@ import { Textarea } from '@/components/ui/textarea';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { generateNotesFromQuestionAction, generateNotesFromImageAction } from '@/app/actions';
-import { FileQuestion, ImageUp, LoaderCircle, SidebarTrigger } from 'lucide-react';
+import { FileQuestion, ImageUp, LoaderCircle } from 'lucide-react';
 import Image from 'next/image';
 import { Logo } from './icons';
-import { SidebarHeader, SidebarContent, SidebarFooter } from '@/components/ui/sidebar';
+import { SidebarHeader, SidebarContent, SidebarFooter, SidebarTrigger } from '@/components/ui/sidebar';
 
 interface NoteGeneratorProps {
   setNotes: (notes: string | null) => void;
