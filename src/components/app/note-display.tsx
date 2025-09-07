@@ -1,7 +1,8 @@
 'use client';
 
 import React from 'react';
-import { LoaderCircle, Sparkles } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Download, LoaderCircle, Sparkles } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 interface NoteDisplayProps {
@@ -21,19 +22,25 @@ const renderContent = (text: string) => {
       const question = block.substring(qIndex + 2, aIndex).trim();
       const answer = block.substring(aIndex + 2).trim();
       qaPairs.push({ question, answer });
+    } else if (qIndex !== -1) {
+      // Handle case where there might not be an answer, just to be safe
+      const question = block.substring(qIndex + 2).trim();
+      qaPairs.push({ question, answer: '' });
     }
   }
 
   return qaPairs.map((pair, index) => (
-    <div key={index} className="mb-6">
+    <div key={index} className="mb-6 break-after-page">
       <p className="font-bold text-lg mb-1">Question {index + 1}: {pair.question}</p>
-      <div className="text-base mb-2 flex items-start">
-        <span className="font-bold mr-2">Answer {index + 1}:</span>
-        <div
-            className="text-foreground leading-relaxed prose-p:my-2 prose-headings:my-4 prose-headings:font-bold prose-headings:text-foreground"
-            dangerouslySetInnerHTML={{ __html: pair.answer.replace(/### (.*)/g, '<h3 class="text-md font-bold my-2">$1</h3>').replace(/\n/g, '<br />') }}
-        />
-      </div>
+      {pair.answer && (
+        <div className="text-base mb-2 flex items-start">
+          <span className="font-bold mr-2">Answer {index + 1}:</span>
+          <div
+              className="text-foreground leading-relaxed prose-p:my-2 prose-headings:my-4 prose-headings:font-bold prose-headings:text-foreground"
+              dangerouslySetInnerHTML={{ __html: pair.answer.replace(/### (.*)/g, '<h3 class="text-md font-bold my-2">$1</h3>').replace(/\n/g, '<br />') }}
+          />
+        </div>
+      )}
     </div>
   ));
 };
@@ -41,6 +48,10 @@ const renderContent = (text: string) => {
 const NoteDisplay: React.FC<NoteDisplayProps> = ({ noteData, isLoading }) => {
   const notes = noteData?.notes;
   
+  const handlePrint = () => {
+    window.print();
+  };
+
   return (
       <Card className="h-full w-full min-h-[calc(100vh-2rem)] shadow-lg border-2 border-primary/20 print-container">
         {isLoading ? (
@@ -53,6 +64,10 @@ const NoteDisplay: React.FC<NoteDisplayProps> = ({ noteData, isLoading }) => {
           <>
             <CardHeader className="flex flex-row items-center justify-between print-hide">
               <CardTitle className="font-headline text-3xl text-primary-foreground/80">Your Generated Notes</CardTitle>
+              <Button onClick={handlePrint} variant="outline">
+                <Download className="mr-2 h-4 w-4" />
+                Download PDF
+              </Button>
             </CardHeader>
             <CardContent>
               <div className="prose prose-lg max-w-none text-foreground font-body">
